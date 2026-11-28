@@ -1,0 +1,2 @@
+Coloque aqui o ca.pem do Aiven (Overview > Connection information > CA certificate).
+Ele fica fora do Git (.gitignore). No Render, use a variavel CA_CERT_PEM.

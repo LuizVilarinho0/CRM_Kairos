@@ -1,0 +1,167 @@
+/* =====================================================================
+   Configurações (paginas/Configuracoes.tsx): abas à esquerda e blocos com título e explicação
+   à esquerda e os controles à direita. No celular, as abas ficam em cima e cada bloco em coluna.
+   ===================================================================== */
+
+.configuracoes { max-width: 1080px; }
+.configuracoes .pagina-cabecalho { margin-bottom: 20px; }
+.configuracoes .pagina-cabecalho h1 { font-size: 24px; }
+
+.config-grade { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+
+.config-abas { position: sticky; top: 24px; display: grid; gap: 2px; }
+.config-aba {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 12px;
+  border: 0; border-radius: var(--r-m); background: transparent; color: var(--texto-2);
+  font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+  transition: background var(--rapido), color var(--rapido);
+}
+.config-aba svg { flex: none; color: var(--texto-3); }
+.config-aba-curto { display: none; }
+@media (hover: hover) { .config-aba:hover { background: var(--superficie-3); color: var(--texto); } }
+.config-aba[aria-selected="true"] { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.config-aba[aria-selected="true"] svg { color: var(--acento); }
+
+.config-painel { display: grid; gap: 16px; animation: aparecer var(--medio) var(--mola) backwards; }
+
+/* ---------------------------------------------------------------- bloco */
+.config-bloco {
+  display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr); gap: 16px 32px;
+  padding: 22px 24px; border: 1px solid var(--linha); border-radius: var(--r-l); background: var(--superficie);
+}
+.config-bloco-titulo h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; }
+.config-bloco-titulo h2 svg { color: var(--texto-3); }
+.config-bloco-titulo p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; }
+.config-bloco-conteudo { min-width: 0; display: grid; gap: 16px; align-content: start; }
+
+/* ---------------------------------------------------------------- perfil */
+.config-perfil { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.config-perfil-nome { flex: 1; min-width: 160px; display: grid; gap: 2px; }
+.config-perfil-nome b { font-size: 17px; letter-spacing: -0.01em; }
+.config-dados { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--linha); }
+.config-dados > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linha); }
+.config-dados > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.config-dados dt { color: var(--texto-3); font-size: 13.5px; }
+.config-dados dd { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--texto); font-size: 14px; }
+.config-ponto { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+.config-senha { display: grid; gap: 14px; max-width: 520px; }
+.config-senha-novas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.config-situacao { display: grid; gap: 8px; justify-items: start; }
+.config-situacao p { margin: 0; font-size: 13.5px; }
+.config-selo-ok {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px;
+  background: var(--verde-suave); color: var(--verde); font-size: 13px; font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- tema: miniaturas */
+.config-temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.config-tema {
+  display: grid; gap: 10px; padding: 0; border: 0; background: transparent; color: var(--texto);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.config-mini {
+  display: block; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--r-m);
+  border: 1px solid var(--linha-forte); box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow var(--rapido), border-color var(--rapido);
+}
+.config-tema:hover .config-mini { border-color: var(--texto-3); }
+.config-tema[aria-checked="true"] .config-mini { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento); }
+.config-tema:focus-visible { outline: none; }
+.config-tema:focus-visible .config-mini { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--acento); }
+.config-mini.dividida { display: grid; grid-template-columns: 1fr 1fr; }
+.config-mini-metade { overflow: hidden; display: block; }
+.config-mini-metade.escuro .config-mini-tela { margin-left: -100%; }
+.config-mini-metade .config-mini-tela { width: 200%; }
+
+/* cores fixas da miniatura: mostram o tema, não o tema atual */
+.config-mini.claro, .config-mini-metade.claro { --m-fundo: #f4efe6; --m-painel: #ffffff; --m-linha: #e2e4e8; --m-texto: #c9ccd2; --m-acento: #16171b; }
+.config-mini.escuro, .config-mini-metade.escuro { --m-fundo: #0f1013; --m-painel: #1b1c20; --m-linha: #2b2c31; --m-texto: #3a3c43; --m-acento: #d9a23f; }
+.config-mini-tela { display: flex; height: 100%; background: var(--m-fundo); }
+.config-mini-menu { display: grid; align-content: start; gap: 5px; width: 28%; padding: 10% 6%; background: var(--m-painel); border-right: 1px solid var(--m-linha); }
+.config-mini-menu i { display: block; height: 5px; border-radius: 3px; background: var(--m-texto); }
+.config-mini-menu i.ativo { background: var(--m-acento); width: 80%; }
+.config-mini-corpo { flex: 1; display: grid; align-content: start; gap: 7%; padding: 9% 8%; }
+.config-mini-corpo > i { display: block; width: 45%; height: 6px; border-radius: 3px; background: var(--m-texto); }
+.config-mini-corpo > span { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; }
+.config-mini-corpo b { display: block; aspect-ratio: 1.6; border-radius: 4px; background: var(--m-painel); border: 1px solid var(--m-linha); }
+
+.config-tema-nome { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; }
+.config-radio {
+  flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--linha-forte); background: var(--campo);
+  transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+[aria-checked="true"] > .config-tema-nome .config-radio { border-color: var(--acento); box-shadow: inset 0 0 0 3.5px var(--campo); background: var(--acento); }
+
+/* ---------------------------------------------------------------- opções (tamanho do texto, densidade) */
+.config-opcoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.config-opcao {
+  display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 96px; min-height: 84px; padding: 10px 14px;
+  border: 1px solid var(--linha-forte); border-radius: var(--r-m); background: var(--superficie); color: var(--texto-2);
+  font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+  transition: border-color var(--rapido), background var(--rapido), color var(--rapido), transform 120ms var(--mola);
+}
+.config-opcao:active { transform: scale(0.98); }
+@media (hover: hover) { .config-opcao:hover { border-color: var(--texto-3); color: var(--texto); } }
+.config-opcao[aria-checked="true"] { border-color: var(--acento); background: var(--acento-suave); color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.config-aa { font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--texto); }
+.config-opcao[aria-checked="true"] .config-aa { color: var(--acento); }
+
+.config-opcao-larga { display: flex; justify-items: start; gap: 14px; min-width: 220px; min-height: 64px; flex: 1 1 220px; text-align: left; }
+.config-opcao-texto { display: grid; gap: 1px; min-width: 0; text-align: left; }
+.config-opcao-texto b { color: var(--texto); font-size: 14px; font-weight: 550; }
+.config-linhas { display: grid; gap: 4px; width: 30px; flex: none; }
+.config-linhas.compacta { gap: 2px; }
+.config-linhas i { display: block; height: 4px; border-radius: 2px; background: var(--linha-forte); }
+.config-opcao[aria-checked="true"] .config-linhas i { background: var(--acento); opacity: 0.55; }
+
+/* ---------------------------------------------------------------- chaves liga/desliga */
+.config-chaves { display: grid; }
+.config-chave {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 12px 0;
+  border: 0; border-bottom: 1px solid var(--linha); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.config-chave:first-child { padding-top: 0; }
+.config-chave:last-child { border-bottom: 0; padding-bottom: 0; }
+.config-interruptor {
+  position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: var(--linha-forte);
+  transition: background var(--rapido);
+}
+.config-interruptor > span {
+  position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 180ms var(--mola);
+}
+[aria-checked="true"] > .config-interruptor { background: var(--acento); }
+[aria-checked="true"] > .config-interruptor > span { transform: translateX(16px); }
+.config-chave:focus-visible { outline: none; }
+.config-chave:focus-visible .config-interruptor { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--acento); }
+
+.config-rodape { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 4px 4px 0; }
+.config-rodape p { margin: 0; }
+
+/* ---------------------------------------------------------------- telas menores */
+@media (max-width: 1100px) {
+  .config-bloco { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 900px) {
+  .config-grade { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .config-abas { position: static; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 3px; border-radius: var(--r-m); background: var(--superficie-3); }
+  .config-aba { flex: 1 1 0; width: auto; justify-content: center; gap: 6px; min-height: 36px; padding: 0 8px; white-space: nowrap; }
+  .config-aba-nome { display: none; }
+  .config-aba-curto { display: inline; }
+  .config-aba[aria-selected="true"] { background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); }
+  .config-aba[aria-selected="true"] svg { color: var(--acento); }
+  .config-bloco { padding: 18px 16px; }
+}
+@media (max-width: 560px) {
+  .config-temas { gap: 8px; }
+  .config-tema-nome { font-size: 12.5px; }
+  .config-senha-novas { grid-template-columns: minmax(0, 1fr); }
+  .config-dados > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .config-opcao { flex: 1 1 0; min-width: 0; }
+}
+
+/* avisos de mensagens (componentes/AvisosCelular.tsx) */
+.config-aviso-texto { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+.config-aviso-texto > svg { flex: none; margin-top: 2px; }

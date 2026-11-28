@@ -1,0 +1,96 @@
+/* ---------------------------------------------------------------- tabelas de dados (viram cartões no celular) */
+.tabela-cartao { padding: 6px 8px; overflow-x: auto; }
+.tabela-cartao > .sub, .tabela-cartao > .mini { padding: 12px; margin: 0; }
+.tabela-dados { font-size: 14px; }
+.tabela-dados th { background: transparent; padding: 12px 12px 10px; white-space: nowrap; }
+.tabela-dados td { padding: 10px 12px; vertical-align: middle; }
+.tabela-dados tbody tr { transition: background var(--rapido); }
+.tabela-dados tbody tr:hover { background: var(--superficie-2); }
+.celula-cliente { display: grid; color: var(--texto); min-width: 0; }
+.celula-cliente:hover b { color: var(--acento); }
+.dias.parado { color: var(--laranja); font-weight: 600; }
+.celula-valor { min-width: 150px; }
+.celula-valor b { display: block; }
+.celula-valor .mini { display: block; }
+.barra-parte { display: block; height: 4px; margin: 5px 0 3px auto; border-radius: 4px; background: var(--superficie-3); width: 100%; max-width: 160px; }
+.barra-parte i { display: block; height: 100%; border-radius: inherit; background: var(--g-serie-1); margin-left: auto; }
+
+@media (max-width: 760px) {
+  .tabela-cartao { padding: 0; background: transparent; border: 0; }
+  .tabela-dados thead { display: none; }
+  .tabela-dados, .tabela-dados tbody, .tabela-dados tr, .tabela-dados td { display: block; width: 100%; }
+  .tabela-dados tr {
+    margin-bottom: 10px; padding: 10px 14px; border-radius: var(--r-l);
+    background: var(--superficie); border: 1px solid var(--linha);
+  }
+  .tabela-dados td { border: 0; padding: 4px 0; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+  .tabela-dados td::before { content: attr(data-rotulo); color: var(--texto-3); font-size: 12.5px; text-align: left; flex: none; }
+  .tabela-dados td:first-child { display: block; text-align: left; padding-bottom: 6px; }
+  .tabela-dados td:first-child::before { content: none; }
+  .tabela-dados td.dir { text-align: right; }
+  .celula-valor { display: flex !important; flex-wrap: wrap; }
+  .celula-valor .barra-parte { display: none; }
+}
+
+/* ---------------------------------------------------------------- filtros */
+.ordenar { display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; }
+.ordenar select { border: 0; background: transparent; color: var(--texto); outline: none; cursor: pointer; }
+.periodo { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 18px; margin-bottom: 14px; }
+.periodo-datas { display: flex; align-items: center; gap: 12px; color: var(--texto-3); flex-wrap: wrap; }
+.campo-data { display: flex; align-items: center; gap: 8px; }
+.campo-data .entrada { min-height: 40px; width: auto; }
+
+.totais { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.total { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-l); }
+.total .indicador-icone { margin: 0; }
+@media (max-width: 900px) { .totais { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.atualizando { opacity: 0.6; transition: opacity var(--rapido); }
+
+@media (max-width: 760px) {
+  .celula-valor b { margin-left: auto; }
+  .celula-valor .mini { flex-basis: 100%; text-align: right; }
+}
+
+/* ---------------------------------------------------------------- campanhas */
+.grade-campanhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.campanha { display: grid; gap: 8px; align-content: start; color: var(--texto); }
+.campanha.cancelada, .campanha.encerrada { opacity: 0.75; }
+.campanha-topo { justify-content: space-between; }
+.campanha-topo .seta { color: var(--texto-3); margin-left: auto; }
+.campanha h2 { font-size: 16px; }
+.campanha-desc { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.campanha-numeros { display: flex; gap: 20px; flex-wrap: wrap; margin: 6px 0 2px; }
+.campanha-numeros div { display: grid; }
+.campanha-numeros b { font-size: 19px; letter-spacing: -0.02em; }
+.campanha-placar { display: grid; gap: 6px; min-width: 220px; align-content: start; }
+.campanha-placar > b { font-size: 32px; letter-spacing: -0.03em; line-height: 1.1; }
+@media (max-width: 620px) { .campanha-placar { min-width: 0; width: 100%; } }
+.pilulas.espaco { margin: 12px 0; }
+.publico { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 640px; overflow-y: auto; }
+.publico li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--r-m); }
+.publico li .botao { min-height: 34px; padding: 0 12px; font-size: 13px; flex: none; }
+.publico li .tag { flex: none; }
+.botao.perigo { color: var(--vermelho); }
+.achados { list-style: none; margin: 0; padding: 4px; display: grid; gap: 2px; border-radius: var(--r-m); background: var(--campo); border: 1px solid var(--linha); max-height: 260px; overflow-y: auto; }
+.achados button { width: 100%; display: flex; align-items: center; gap: 6px; text-align: left; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+.achados button:hover { background: var(--acento-suave); }
+.pilula .tirar { border: 0; background: transparent; color: inherit; padding: 0; margin-left: 2px; cursor: pointer; display: inline-grid; place-items: center; opacity: 0.8; }
+.caixa-marcar { align-self: end; min-height: 46px; padding: 0 4px; }
+
+/* ---------------------------------------------------------------- metas */
+.totais.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.total .resumo-texto b { font-size: 22px; }
+.campo-meta {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; min-height: 40px; border-radius: var(--r-s);
+  border: 1px solid var(--linha-forte); background: var(--campo); color: var(--texto-3); transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+.campo-meta:focus-within { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-suave); }
+.campo-meta input { width: 120px; border: 0; background: transparent; outline: none; text-align: right; font-weight: 650; color: var(--texto); font-variant-numeric: tabular-nums; }
+.campo-meta i { width: 14px; display: inline-grid; place-items: center; color: var(--verde); }
+.campo-meta.erro { border-color: var(--vermelho); }
+.dica-tabela { padding: 8px 12px 10px; margin: 0; }
+@media (max-width: 760px) { .totais.tres { grid-template-columns: minmax(0, 1fr); } .campo-meta input { width: 110px; } }
+
+/* cartões de total com barra (ex.: Consultas SPC "7 de 50"): a barra ocupa a largura do cartão, com respiro do texto */
+.total .resumo-texto { flex: 1; }
+.total .medidor { margin-top: 10px; }

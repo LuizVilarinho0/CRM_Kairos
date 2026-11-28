@@ -1,0 +1,246 @@
+/* =====================================================================
+   Kairos — acabamento dos componentes (carregado depois dos arquivos de cada tela)
+   Ajusta o que layout.css, painel.css, clientes.css... desenham: menu lateral,
+   título das telas, cartões, filtros, listas, janelas e as animações de entrada.
+   As cores vêm todas de global.css. Aqui não há degradê, brilho nem sombra
+   colorida: borda fina, cinzas e a cor de destaque só no que está selecionado.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------- título das telas (o mesmo em todas: sem ícone; o menu já mostra onde a pessoa está) */
+.pagina-cabecalho { align-items: center; margin-bottom: 16px; }
+.pagina-cabecalho h1 { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+.pagina-titulo { display: grid; gap: 2px; min-width: 0; }
+.pagina-titulo h1 { margin: 0; line-height: 1.2; }
+.ficha-titulo h1 { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+
+/* ---------------------------------------------------------------- cartões */
+.cartao { padding: 16px 18px; border-radius: var(--r-l); background: var(--superficie); border: 1px solid var(--linha); }
+.cartao h2 { font-size: 14.5px; font-weight: 600; }
+.cartao h2 svg { color: var(--texto-3); }
+/* cartões que são botões (resumos, campanhas, vendedores): só a borda e o fundo mudam */
+.resumo-item, .campanha, .cartao-vendedor { transition: background var(--rapido), border-color var(--rapido); }
+.resumo-item:hover, .campanha:hover, .cartao-vendedor:hover { transform: none; background: var(--superficie-2); border-color: var(--linha-forte); box-shadow: none; }
+.resumo-item { border-radius: var(--r-l); padding: 14px 16px; color: var(--texto); }
+.resumo-item.ativo, .cartao-vendedor.ativo { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+
+/* entrada das telas: os blocos aparecem um pouco depois um do outro (curto, uma vez só) */
+@keyframes subir { from { opacity: 0; transform: translateY(6px); } }
+.painel-grade > *, .resumo-carteira > *, .grade-campanhas > *, .totais > *, .ficha-grade .cartao, .ficha-topo {
+  animation: subir 260ms var(--mola) backwards;   /* backwards: ver .aparecer (global.css) */
+}
+.painel-grade > :nth-child(2), .resumo-carteira > :nth-child(2), .grade-campanhas > :nth-child(2), .totais > :nth-child(2) { animation-delay: 30ms; }
+.painel-grade > :nth-child(3), .resumo-carteira > :nth-child(3), .grade-campanhas > :nth-child(3), .totais > :nth-child(3) { animation-delay: 60ms; }
+.painel-grade > :nth-child(n+4), .resumo-carteira > :nth-child(n+4), .grade-campanhas > :nth-child(n+4), .totais > :nth-child(n+4) { animation-delay: 90ms; }
+.ficha-grade .coluna-ficha .cartao:nth-child(n+2) { animation-delay: 40ms; }
+.lista-clientes > li { animation: subir 220ms var(--mola) backwards; }
+.lista-clientes > li:nth-child(2) { animation-delay: 20ms; }
+.lista-clientes > li:nth-child(3) { animation-delay: 40ms; }
+.lista-clientes > li:nth-child(n+4) { animation-delay: 60ms; }
+
+/* ---------------------------------------------------------------- dashboard
+   Cartões brancos e lisos; rótulos em texto normal (sem maiúsculas); números grandes;
+   variações em verde/vermelho com seta; selos claros com números; azul só nos dados.
+   Movimento: os cartões entram um depois do outro, os números contam, as barras enchem
+   e a linha do mês se desenha (uma vez, ao abrir). */
+.painel-grade > .cartao, .painel-numeros > .cartao { transition: border-color var(--medio), box-shadow var(--medio); }
+.painel-grade > .cartao:not(.esqueleto):hover, .painel-numeros > .cartao:not(.esqueleto):hover {
+  border-color: var(--linha-forte); box-shadow: 0 10px 28px -18px rgb(0 0 0 / 0.28);
+}
+
+/* entrada: a faixa de números um por um, depois os cartões de baixo */
+.painel-grade > * { animation-duration: 380ms; }
+.painel-grade > .painel-numeros { animation: none; }
+.painel-numeros > * { animation: subir 380ms var(--mola) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.painel-grade > :nth-child(2) { animation-delay: 200ms; }
+.painel-grade > :nth-child(3) { animation-delay: 250ms; }
+.painel-grade > :nth-child(4) { animation-delay: 300ms; }
+.painel-grade > :nth-child(5) { animation-delay: 340ms; }
+.painel-grade > :nth-child(n+6) { animation-delay: 380ms; }
+
+/* cabeçalho dos cartões: título + subtítulo à esquerda, selos à direita */
+.cartao-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.cartao-topo .mini { display: block; margin-top: 2px; }
+.cartao-selos { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* selos com número: fundo bem claro */
+.selo-num {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
+  min-height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; font-weight: 550;
+  color: var(--texto-2); background: var(--superficie-3);
+}
+.selo-bom { color: var(--verde); background: var(--verde-suave); }
+.selo-ruim { color: var(--vermelho); background: var(--vermelho-suave); }
+.selo-atencao { color: var(--laranja); background: var(--laranja-suave); }
+.selo-vazio { display: inline-block; }
+
+/* faixa de números */
+.kpi { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; }
+.kpi-rotulo { font-size: 13px; font-weight: 500; color: var(--texto-2); }
+.kpi-valor { font-size: 26px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
+.kpi-rodape { margin-top: auto; padding-top: 2px; min-height: 20px; display: flex; align-items: center; }
+.kpi-nota { font-size: 12.5px; color: var(--texto-3); }
+.kpi-nota .sobe, .kpi-nota .desce { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; }
+.kpi-nota .sobe { color: var(--verde); }
+.kpi-nota .desce { color: var(--vermelho); }
+.kpi-meta { display: grid; gap: 6px; width: 100%; }
+.kpi-meta .medidor { position: relative; overflow: visible; }
+@media (max-width: 760px) { .kpi-valor { font-size: 21px; } .kpi { padding: 14px; } }
+
+@keyframes encher { from { width: 0; } }
+.medidor span { animation: encher 900ms 250ms var(--mola) backwards; }
+/* traço onde deveria estar hoje para bater a meta */
+.medidor-marca {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px;
+  background: var(--texto); opacity: 0.55; animation: surgir 260ms 1000ms backwards;
+}
+
+/* ícone num quadradinho (fora do dashboard: totais e "em breve") */
+.indicador-icone { width: 30px; height: 30px; border-radius: 8px; color: var(--texto-2); background: var(--superficie-3); }
+
+/* ranking em forma de tabela */
+.ranking-cartao .ranking-cabecalho {
+  display: flex; justify-content: space-between; margin-top: 14px; padding: 0 8px 8px;
+  border-bottom: 1px solid var(--linha); font-size: 12px; color: var(--texto-3);
+}
+.ranking-cartao .ranking { margin-top: 6px; gap: 2px; }
+.ranking-cartao .ranking li { align-items: center; padding: 9px 8px; transition: background var(--rapido); }
+.ranking-cartao .ranking li + li { border-top: 1px solid var(--linha); border-radius: 0; }
+.ranking-cartao .ranking li:hover { background: var(--superficie-2); }
+.ranking-cartao .ranking li[data-eu="true"] { background: var(--acento-suave); }
+.ranking-cartao .ranking-pos { width: 24px; height: 24px; font-size: 12px; }
+.ranking-cartao .ranking li:first-child .ranking-pos { color: var(--sobre-acento); background: var(--acento); }
+.ranking-cartao .ranking-info { gap: 3px; }
+.ranking-cartao .ranking-info b { font-size: 14px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking-cartao .ranking-info .medidor { margin-top: 3px; }
+.ranking-cartao .ranking li .medidor span { animation-delay: calc(350ms + var(--i, 0) * 80ms); }
+.ranking-cartao .selo-num { min-width: 56px; }
+
+/* funil em lista: etapa, quantidade, valor e o selo com a passagem da etapa anterior */
+.funil-cartao { display: flex; flex-direction: column; }
+.funil { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.funil li { display: grid; gap: 7px; }
+.funil-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 56px; align-items: center; gap: 12px; }
+.funil-nome { font-size: 14px; font-weight: 500; }
+.funil-linha b { font-size: 16px; font-weight: 650; }
+.funil-valor { font-size: 13px; color: var(--texto-3); min-width: 88px; text-align: right; }
+.funil .medidor span { animation-delay: calc(350ms + var(--i, 0) * 120ms); }
+.funil-rodape { margin-top: auto; padding-top: 14px; display: grid; gap: 3px; font-size: 14px; color: var(--texto-2); }
+.funil-cartao .funil { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--linha); }
+.funil-rodape b { color: var(--texto); font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+
+/* comparativos */
+.comparativos { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.comparativos li { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 12px; padding: 11px 0; }
+.comparativos li + li { border-top: 1px solid var(--linha); }
+.comparativos li > div { display: grid; min-width: 0; }
+.comparativo-nome { font-size: 14px; font-weight: 500; }
+.comparativo-valor { font-size: 14px; font-weight: 600; }
+.comparativos .selo-num { justify-self: end; }
+
+/* gráficos: a linha se desenha, a área aparece depois e as colunas sobem uma vez, ao abrir.
+   O estado final é o normal do desenho: se a animação não rodar, o gráfico aparece inteiro. */
+@keyframes desenhar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes crescer { from { transform: scaleY(0); } }
+.grafico-desenha { stroke-dasharray: 1 1; animation: desenhar 1000ms 350ms var(--mola) backwards; }
+.grafico-preenche { animation: surgir 500ms 800ms backwards; }
+.grafico-ponto { animation: surgir 260ms 1200ms backwards; }
+.grafico-rotulo { font-size: 12px; font-weight: 600; fill: var(--texto); }
+.grafico-cresce { transform-box: fill-box; transform-origin: 50% 100%; animation: crescer 560ms 300ms var(--mola) backwards; transition: opacity var(--rapido); }
+/* dica dos gráficos: escura no tema claro (clara no escuro) */
+.dica { border: 0; border-radius: var(--r-m); box-shadow: var(--sombra-alta); background: var(--dica-fundo); color: var(--dica-texto); }
+.dica span { color: color-mix(in srgb, var(--dica-texto) 78%, transparent); }
+
+.seletor-mes { border-radius: var(--r-m); padding: 1px; border-color: var(--linha-forte); }
+.seletor-mes-nome { font-weight: 500; min-width: 160px; }
+.seletor-vendedor, .ordenar { border-radius: 7px; min-height: 36px; border-color: var(--linha-forte); }
+.ordenar select { min-height: 34px; font-weight: 500; }
+
+/* ---------------------------------------------------------------- listas (carteira, oportunidades, contatos) */
+.resumo-icone { width: 34px; height: 34px; border-radius: 8px; }
+.resumo-texto b { font-size: 22px; }
+.linha-cliente { border-radius: var(--r-l); padding: 10px 12px; transition: background var(--rapido), border-color var(--rapido); }
+a.linha-cliente:hover, div.linha-cliente:hover { transform: none; background: var(--superficie-2); border-color: var(--linha-forte); }
+/* a lista é um painel só, com uma linha por cliente/lead separada por um fio (mais fácil de ler e comparar) */
+.lista-clientes { gap: 0; border: 1px solid var(--linha); border-radius: var(--r-l); background: var(--superficie); overflow: hidden; }
+.lista-clientes:empty { border: 0; }
+.lista-clientes > li + li { border-top: 1px solid var(--linha); }
+.lista-clientes .linha-cliente { border: 0; border-radius: 0; background: transparent; padding: 12px 16px; }
+.lista-clientes a.linha-cliente:hover, .lista-clientes div.linha-cliente:hover { background: var(--superficie-2); }
+.linha-cliente .seta { transition: transform var(--rapido), color var(--rapido); }
+.linha-cliente:hover .seta { transform: translateX(2px); color: var(--texto); }
+.linha-acoes .botao { min-height: 32px; padding: 0 12px; }
+.passar { border-radius: 7px; min-height: 32px; border-color: var(--linha-forte); }
+.passar select { min-height: 30px; font-weight: 500; }
+
+/* filtros: pílulas com borda; a escolhida fica na cor de destaque, bem clara */
+.pilula {
+  min-height: 28px; padding: 0 10px; border-radius: 7px; border-color: var(--linha-forte); background: var(--superficie);
+  font-size: 13px; font-weight: 500;
+  transition: background var(--rapido), border-color var(--rapido), color var(--rapido);
+}
+.pilula span { font-weight: 500; }
+.pilula:hover { background: var(--superficie-3); }
+.pilula:active { transform: none; }
+.pilula.ativa { background: var(--acento-suave); color: var(--acento); border-color: color-mix(in srgb, var(--acento) 45%, transparent); font-weight: 600; }
+.pilula.ativa span { color: inherit; opacity: 0.8; }
+.pilula.ativa:hover { background: var(--acento-suave-2); }
+@media (pointer: coarse) { .pilula { min-height: 36px; } }
+.busca { border-radius: 7px; min-height: 36px; padding: 0 10px; background: var(--campo); border-color: var(--linha-forte); transition: border-color var(--rapido), box-shadow var(--rapido); }
+.busca input { min-height: 34px; }
+.busca:focus-within { box-shadow: 0 0 0 3px var(--acento-suave); border-color: var(--acento); }
+
+/* abas em bloco (Geral / Indústrias): a aba escolhida é uma "ficha" clara que desliza até a outra
+   (componentes/Segmentado.tsx) */
+.segmentado { border-radius: 9px; padding: 3px; border: 0; background: color-mix(in srgb, var(--texto) 7%, transparent); }
+.segmentado button { min-height: 28px; padding: 0 12px; border-radius: 6px; font-weight: 500; }
+.segmentado button span { font-weight: 500; }
+.segmentado button.ativo { background: var(--superficie-ativa); color: var(--texto); box-shadow: var(--sombra); }
+.segmentado button:not(.ativo):hover { color: var(--texto); }
+.segmentado-deslizante { position: relative; isolation: isolate; }
+.segmentado-deslizante .segmentado-indicador {
+  position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 0; border-radius: 6px;
+  background: var(--superficie-ativa); box-shadow: var(--sombra);
+  transition: transform var(--medio) var(--mola), width var(--medio) var(--mola);
+}
+.segmentado-deslizante button, .segmentado-deslizante button.ativo { background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .segmentado-deslizante .segmentado-indicador { transition: none; } }
+
+/* filtros (Última compra, Situação, Ramo): rótulos com a mesma largura, para as pílulas começarem alinhadas */
+.linha-filtro > .rotulo { flex: none; width: 116px; min-width: 0; white-space: nowrap; }
+/* Oportunidades: abas à esquerda e a busca à direita, na mesma linha */
+.topo-oportunidades { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.topo-oportunidades .segmentado { margin-bottom: 0; }
+.topo-oportunidades .busca { flex: 0 1 340px; }
+@media (max-width: 760px) { .topo-oportunidades .busca { flex: 1 1 100%; } }
+
+/* ---------------------------------------------------------------- janelas, avisos e entrada */
+.modal-fundo { background: rgb(0 0 0 / 0.42); animation: surgir 160ms both; }
+.modal {
+  border-radius: var(--r-xl); padding: 20px; border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta);
+  animation: modal-entra 200ms var(--mola) backwards;
+}
+@keyframes modal-entra { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+.modal h2 { font-size: 16px; font-weight: 600; }
+.modal-botoes { margin-top: 16px; gap: 8px; }
+.aviso { border-radius: var(--r-m); border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta); color: var(--texto); font-weight: 500; }
+.aviso svg { color: var(--verde); }
+.aviso.erro svg { color: var(--vermelho); }
+.alerta { border-radius: var(--r-m); font-weight: 500; }
+
+.entrada-cartao { border-radius: var(--r-xl); border: 1px solid var(--linha); background: var(--superficie); box-shadow: var(--sombra); }
+.otp-caixa { border-radius: var(--r-m); background: var(--campo); }
+
+/* ---------------------------------------------------------------- app instalável (PWA) */
+.ajuda-instalar ol { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 8px; color: var(--texto-2); }
+.ajuda-instalar ol svg { vertical-align: -2px; color: var(--texto); }
+
+
+/* ---------------------------------------------------------------- densidade compacta (Configurações)
+   Mais linhas por tela: tabelas, listas, cartões e menu com menos respiro. Alvos de toque não diminuem. */
+:root[data-densidade="compacta"] .tabela-dados th { padding: 8px 12px 6px; }
+:root[data-densidade="compacta"] .tabela-dados td { padding-top: 5px; padding-bottom: 5px; }
+:root[data-densidade="compacta"] .tabela td { padding-top: 4px; padding-bottom: 4px; }
+:root[data-densidade="compacta"] .lista-clientes { gap: 4px; }
+:root[data-densidade="compacta"] .linha-cliente { padding-top: 7px; padding-bottom: 7px; }
+:root[data-densidade="compacta"] .cartao { padding: 12px 14px; }
+@media (pointer: fine) { :root[data-densidade="compacta"] .menu-item { height: 32px; } }

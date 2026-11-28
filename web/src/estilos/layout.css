@@ -1,0 +1,127 @@
+/* ---------------------------------------------------------------- marca */
+/* símbolo: gota dourada no quadrado cor de tinta (--logo-fundo / --logo-gota em global.css) */
+.simbolo-marca { flex: none; }
+
+/* letreiro "kairos": SVG na cor do texto, gota dourada (o tamanho vem da prop altura de <NomeMarca>) */
+.nome-marca { display: block; flex: none; color: var(--texto); overflow: visible; }
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ---------------------------------------------------------------- entrar */
+.entrada-pagina {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+.entrada-cartao {
+  width: min(440px, 100%);
+  padding: 32px 30px 22px;
+  border-radius: var(--r-xl);
+  display: grid;
+  gap: 18px;
+}
+.entrada-marca { display: flex; align-items: center; gap: 14px; }
+.entrada-marca h1 { margin: 0; font-size: 22px; line-height: 1.1; }
+.entrada-marca p { margin: 2px 0 0; font-size: 13px; }
+.entrada-titulo { margin: 4px 0 0; font-size: 21px; letter-spacing: -0.015em; }
+.entrada-cartao .sub { margin: 0; }
+.entrada-com-botao { position: relative; }
+.entrada-com-botao .entrada { padding-right: 48px; }
+.entrada-com-botao .botao { position: absolute; right: 3px; top: 2px; color: var(--texto-3); }
+.entrada-rodape { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; }
+.centro { text-align: center; }
+.icone-etapa {
+  width: 44px; height: 44px; border-radius: var(--r-l); display: grid; place-items: center;
+  color: var(--texto-2); background: var(--superficie-3);
+}
+.passos { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--texto-2); font-size: 14px; }
+.qr { display: grid; justify-items: center; gap: 8px; }
+.qr img { border-radius: var(--r-l); background: #fff; padding: 6px; border: 1px solid var(--linha); }
+.qr details { text-align: center; }
+.qr summary { cursor: pointer; }
+.chave { display: inline-block; padding: 6px 10px; border-radius: 8px; background: var(--campo); font-size: 13px; letter-spacing: 0.04em; user-select: all; }
+
+.otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.otp-caixa {
+  width: 100%;
+  aspect-ratio: 0.86;
+  max-height: 62px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: var(--r-m);
+  border: 1px solid var(--linha-forte);
+  background: var(--campo);
+  outline: none;
+  transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+.otp-caixa:focus { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-suave); }
+
+.regras-senha { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; color: var(--texto-3); }
+.regras-senha li::before { content: "○"; margin-right: 8px; }
+.regras-senha li[data-ok="true"] { color: var(--verde); }
+.regras-senha li[data-ok="true"]::before { content: "✓"; }
+
+/* ---------------------------------------------------------------- modal */
+.modal-fundo {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: safe center; padding: 16px;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+html:has(.modal-fundo) { overflow: hidden; }   /* com uma janela aberta, a página de trás não rola */
+.modal { width: min(420px, 100%); }
+.modal h2 { margin: 0 0 6px; }
+.modal-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+/* ---------------------------------------------------------------- página */
+.pagina-cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.pagina-cabecalho h1 { margin: 0; font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.025em; line-height: 1.1; }
+.pagina-cabecalho p { margin: 4px 0 0; }
+.filtros { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.carregando-tela { min-height: 100dvh; display: grid; place-items: center; }
+.vazio { padding: 40px 20px; text-align: center; display: grid; justify-items: center; gap: 10px; }
+.vazio svg { color: var(--texto-3); }
+
+/* tela de entrada: a coluna tem a largura da tela (sem isso o cartão de 440px empurrava a página no celular) */
+.entrada-pagina { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+@media (max-width: 480px) {
+  .entrada-cartao { padding: 26px 20px 18px; border-radius: 24px; }
+  .otp { gap: 6px; }
+}
+
+/* fim do horário de acesso: faixa no topo do conteúdo (componentes/AvisoHorario) */
+.faixa-horario {
+  position: sticky; top: 8px; z-index: 30; display: flex; align-items: center; gap: 10px; margin: 0 0 16px;
+  padding: 10px 14px; border-radius: var(--r-m); background: var(--laranja-suave); color: var(--laranja);
+  font-size: 14px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--laranja) 30%, transparent);
+}
+.faixa-horario svg { flex: none; }
+.faixa-horario span { color: var(--texto); }
+
+/* "Confiar neste dispositivo" na entrada */
+.confiar-dispositivo { align-items: flex-start; font-size: 14px; font-weight: 500; }
+.confiar-dispositivo input { margin-top: 2px; }
+.confiar-dispositivo > span { display: grid; gap: 2px; }
+.confiar-dispositivo .mini { font-weight: 400; }
+
+/* "Senha alterada" na tela de entrada */
+.sucesso-caixa { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; background: var(--verde-suave); color: var(--texto); font-size: 14px; }
+.sucesso-caixa svg { flex: none; color: var(--verde); }
+
+/* Usuários e acessos: quem redefiniu a própria senha */
+.aviso-recuperacao { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; background: var(--laranja-suave); }
+.aviso-recuperacao > svg { flex: none; color: var(--laranja); margin-top: 2px; }
+.aviso-recuperacao > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.aviso-recuperacao ul { margin: 2px 0 0; padding-left: 18px; color: var(--texto-2); font-size: 14px; }
+.aviso-recuperacao .botao { flex: none; }
+@media (max-width: 600px) { .aviso-recuperacao { flex-wrap: wrap; } .aviso-recuperacao .botao { width: 100%; justify-content: center; } }

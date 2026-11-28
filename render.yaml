@@ -1,0 +1,40 @@
+# Render (plano free): Dashboard do Render > New > Blueprint > escolha este repositório.
+# Os valores marcados com sync: false são pedidos na hora (ficam só no Render, nunca no Git). Passo a passo no README.
+services:
+  - type: web
+    name: kairos
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /api/saude
+    envVars:
+      - key: AMBIENTE
+        value: producao
+      # banco (Aiven): DATABASE_URL do papel crm_web (configurar_banco.bat grava no api/.env)
+      - key: DATABASE_URL
+        sync: false
+      # conteúdo do ca.pem do Aiven (Overview > Connection information > CA certificate), colado inteiro
+      - key: CA_CERT_PEM
+        sync: false
+      - key: MFA_CHAVE                # gerar_chave.bat
+        sync: false
+      - key: ORIGENS                  # https://<seu-site>.onrender.com
+        sync: false
+      - key: HOSTS                    # <seu-site>.onrender.com
+        sync: false
+      - key: PUSH_CHAVE_PRIVADA       # avisos de mensagem no celular (gerada pelo configurar_banco.bat, no api/.env)
+        sync: false
+      # arquivos (Cloudflare R2): Account ID, token de API com Object Read & Write no bucket, nome do bucket
+      - key: R2_CONTA
+        sync: false
+      - key: R2_CHAVE_ID
+        sync: false
+      - key: R2_CHAVE_SEGREDO
+        sync: false
+      - key: R2_BALDE
+        value: kairos-arquivos
+# Opcionais (crie em Environment no painel do Render):
+#   EMPRESA_NOME, EMPRESA_CURTO, EMPRESA_DESCRICAO   nome da empresa nos textos do assistente de IA
+#   SPC_MODO=desligado | simulado | teste | producao  (README "Consulta SPC na ficha")
+#   SPC_OPERADOR, SPC_SENHA, SPC_PRODUTO_PF, SPC_PRODUTO_PJ, SPC_CUSTO
+#   CALCULADORA_URL                                   módulo fiscal (README "Módulo fiscal")

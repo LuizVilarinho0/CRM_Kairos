@@ -1,0 +1,85 @@
+/* ---------------------------------------------------------------- Usuários e acessos */
+.titulo-secao { margin: 28px 0 2px; font-size: 18px; letter-spacing: -0.01em; }
+.espaco-baixo { margin: 0 0 12px; }
+.celula-usuario { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.celula-usuario > div { display: grid; line-height: 1.25; min-width: 0; }
+.celula-usuario b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.celula-perfil { display: grid; gap: 3px; justify-items: start; }
+.celula-perfil .mini.ajuste { color: var(--acento); font-weight: 600; }
+.etiqueta-perfil {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border-radius: 5px; font-size: 12.5px; font-weight: 500;
+  color: var(--texto); background: var(--superficie-3); white-space: nowrap;
+}
+.etiqueta-perfil::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cor); }   /* a cor do perfil fica só no ponto */
+.tabela-usuarios tr.inativo td { opacity: 0.6; }
+.tabela-usuarios .tag svg { margin-right: 2px; }
+.acoes-linha { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.acoes-linha .botao { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.acoes-linha .botao-icone { width: 34px; padding: 0; }
+
+.interruptor { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; font-weight: 500; }
+.interruptor input {
+  appearance: none; width: 34px; height: 20px; border-radius: 999px; background: var(--linha-forte); position: relative; cursor: pointer;
+  transition: background var(--rapido); flex: none; margin: 0;
+}
+.interruptor input::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform var(--rapido) var(--mola);
+}
+.interruptor input:checked { background: var(--primario); }
+.interruptor input:checked::after { transform: translateX(14px); }
+
+.caixa-telas { padding: 12px 14px; border-radius: var(--r-m); background: var(--superficie-2); border: 1px solid var(--linha); }
+.grade-telas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; }
+.grade-telas > div { display: grid; gap: 6px; align-content: start; }
+.grade-telas .rotulo { margin: 0 0 2px; }
+.grade-telas .marcar { font-size: 14px; }
+.grade-telas .marcar.diferente { color: var(--acento); font-weight: 600; }
+@media (max-width: 560px) { .grade-telas { grid-template-columns: minmax(0, 1fr); } }
+.caixa-telas > .mini { margin: 10px 0 0; flex-wrap: wrap; }
+
+.rotulo-campo { font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.paleta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.amostra {
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); transition: transform var(--rapido) var(--mola);
+}
+.amostra:hover { transform: scale(1.1); }
+.amostra.escolhida { border-color: var(--fundo); box-shadow: 0 0 0 2px var(--texto); }
+.amostra.outra { display: inline-grid; place-items: center; background: var(--campo); color: var(--texto-2); position: relative; overflow: hidden; }
+.amostra.outra input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ---------------------------------------------------------------- editor de foto */
+.editor-foto { width: min(400px, 100%); display: grid; gap: 14px; justify-items: stretch; }
+.recorte {
+  position: relative; justify-self: center; overflow: hidden; border-radius: 50%; cursor: grab; touch-action: none;
+  background: var(--campo); box-shadow: 0 0 0 1px var(--linha-forte);
+}
+.recorte:active { cursor: grabbing; }
+.recorte img { position: absolute; left: 0; top: 0; max-width: none; user-select: none; pointer-events: none; }
+.zoom-foto { display: flex; align-items: center; gap: 10px; color: var(--texto-3); }
+.zoom-foto input { flex: 1; accent-color: var(--acento); }
+.foto-atual { display: grid; justify-items: center; gap: 14px; padding: 10px 0; }
+
+/* ---------------------------------------------------------------- Carteiras (gestor) */
+.painel-gestor { display: grid; gap: 12px; margin-bottom: 18px; }
+.cartoes-vendedores { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.cartao-vendedor { display: grid; gap: 6px; padding: 14px 16px; text-align: left; cursor: pointer; color: var(--texto); border-radius: var(--r-l); }
+.cartao-vendedor b.num { font-size: 24px; letter-spacing: -0.02em; }
+.cartao-vendedor .mini { display: block; }
+.selo-sync { display: inline-flex; align-items: center; gap: 6px; }
+.categoria-cliente { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
+.categoria-cliente select { min-height: 34px; width: auto; padding-top: 0; padding-bottom: 0; }
+
+/* abas da página Usuários e acessos (Usuários e perfis · Horário de acesso) */
+.abas-pagina { margin: 0 0 18px; padding: 0; }
+
+/* aba Horário de acesso */
+.horario-expediente { display: flex; align-items: center; gap: 16px; padding: 18px; }
+.horario-expediente > div:nth-child(2) { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.horario-expediente .sub { margin: 0; }
+.horario-expediente .icone-etapa { margin: 0; flex: none; }
+@media (max-width: 720px) {
+  .horario-expediente { flex-wrap: wrap; }
+  .horario-expediente > .botao { width: 100%; justify-content: center; }
+}

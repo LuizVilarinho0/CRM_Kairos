@@ -1,0 +1,117 @@
+/* =====================================================================
+   Menus suspensos, iniciais e a linha do tempo da ficha do cliente
+   ===================================================================== */
+.iniciais { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--superficie-4); color: var(--texto-2); font-weight: 600; letter-spacing: -0.02em; }
+
+/* ---------------------------------------------------------------- menus suspensos */
+.suspenso-ancora { display: inline-flex; min-width: 0; }
+.suspenso {
+  position: fixed; z-index: 90; min-width: 160px; max-width: calc(100vw - 16px); max-height: min(60vh, 420px); overflow-y: auto;
+  padding: 4px; border-radius: var(--r-l); border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta);
+  animation: surgir-menu 160ms var(--mola) both;
+}
+@keyframes surgir-menu { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+.item-menu {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--texto); font-size: 14px; text-align: left; cursor: pointer;
+}
+.item-menu:hover:not(:disabled) { background: var(--superficie-3); }
+.item-menu:disabled { opacity: 0.5; cursor: not-allowed; }
+.item-menu.perigo { color: var(--vermelho); }
+.item-menu svg { flex: none; color: var(--texto-2); }
+.item-menu.perigo svg { color: inherit; }
+.item-menu-texto { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-menu-marca { color: var(--acento) !important; }
+@media (pointer: coarse) { .item-menu { min-height: 40px; } }
+
+/* ---------------------------------------------------------------- linha do tempo */
+.cartao-linha-do-tempo { padding: 0; overflow: hidden; }
+.linha-do-tempo { padding: 0 18px 18px; }
+.abas { display: flex; gap: 22px; margin: 0 -18px; padding: 0 18px; border-bottom: 1px solid var(--linha); overflow-x: auto; scrollbar-width: none; }
+.abas::-webkit-scrollbar { display: none; }
+.abas button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 14px 1px 12px; margin-bottom: -1px; border: 0;
+  border-bottom: 2px solid transparent; background: none; color: var(--texto-3); font-size: 14px; font-weight: 500;
+  white-space: nowrap; cursor: pointer; transition: color var(--rapido), border-color var(--rapido);
+}
+.abas button:hover { color: var(--texto); }
+.abas button.ativa { color: var(--texto); border-bottom-color: var(--acento); }
+.abas .num { padding: 0 7px; border-radius: 999px; background: var(--superficie-3); font-size: 12px; color: var(--texto-2); }
+.abas .num.destaque-aba { background: var(--laranja-suave); color: var(--laranja); font-weight: 600; }
+.aba-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 16px 0 10px; min-height: 58px; }
+.aba-topo h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.aba-topo .linha { gap: 6px; flex-wrap: wrap; }
+.vazio-aba { display: grid; justify-items: center; gap: 8px; padding: 40px 0; color: var(--texto-3); text-align: center; }
+.vazio-aba b { font-weight: 500; }
+.aviso-discreto { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--superficie-2); color: var(--texto-3); font-size: 13px; }
+.aviso-discreto svg { flex: none; }
+
+.novo-comentario {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; padding: 7px 8px 7px 12px; border-radius: var(--r-m);
+  background: var(--campo); border: 1px solid var(--linha-forte); transition: background var(--rapido), border-color var(--rapido), box-shadow var(--rapido);
+}
+.novo-comentario:focus-within { background: var(--superficie); border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-suave); }
+.novo-comentario > svg { flex: none; margin-top: 5px; color: var(--texto-3); }
+.novo-comentario textarea {
+  flex: 1; min-width: 0; min-height: 26px; padding: 3px 0; border: 0; background: transparent; outline: none; resize: vertical;
+  font: inherit; color: var(--texto); line-height: 1.45; field-sizing: content; max-height: 220px;
+}
+
+.trilha { list-style: none; margin: 0; padding: 0; }
+.trilha-item { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding-bottom: 14px; animation: aparecer var(--medio) var(--mola) backwards; }
+.trilha-item:nth-child(2) { animation-delay: 40ms; }
+.trilha-item:nth-child(3) { animation-delay: 80ms; }
+.trilha-item:nth-child(4) { animation-delay: 120ms; }
+.trilha-item:nth-child(n+5) { animation-delay: 160ms; }
+.trilha-item:not(:last-child)::before { content: ""; position: absolute; left: 14.5px; top: 32px; bottom: 2px; width: 1px; background: var(--linha-forte); }
+/* o ícone já diz o tipo (contato, comentário, nota, tarefa): todos no mesmo cinza */
+.trilha-icone { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie-3); color: var(--texto-2); }
+.trilha-corpo { min-width: 0; display: grid; gap: 4px; }
+.quando { color: var(--texto-3); font-size: 13px; white-space: nowrap; }
+.balao {
+  padding: 10px 12px 11px; border: 1px solid var(--linha); border-radius: var(--r-l); background: var(--superficie); min-width: 0;
+  transition: border-color var(--rapido);
+}
+.balao:hover { border-color: var(--linha-forte); }
+.balao p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
+.balao .tag { margin-left: 8px; }
+.balao-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; font-size: 13.5px; color: var(--texto-2); }
+.balao-topo b { color: var(--texto); font-weight: 550; }
+
+.grade-notas { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; }
+.nota {
+  display: flex; flex-direction: column; gap: 6px; min-height: 130px; padding: 12px 14px; border-radius: var(--r-l); min-width: 0;
+  background: var(--superficie-2); border: 1px solid var(--linha); transition: border-color var(--rapido);
+}
+.nota:hover { border-color: var(--linha-forte); }
+.nota-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 26px; }
+.nota-topo b { font-weight: 600; overflow-wrap: anywhere; }
+.nota p { margin: 0; color: var(--texto-2); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.nota-pe { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
+
+.lista-tarefas { list-style: none; margin: 0; padding: 0; }
+.tarefa { display: flex; align-items: flex-start; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--linha); }
+.lista-tarefas.dentro .tarefa { padding: 4px 0 0; border: 0; }
+.marca-tarefa {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-top: -2px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--texto-3); cursor: pointer; transition: color var(--rapido), transform var(--rapido) var(--mola);
+}
+.marca-tarefa:hover:not(:disabled) { background: var(--superficie-3); color: var(--texto); }
+.marca-tarefa[aria-checked="true"] { color: var(--verde); }
+.marca-tarefa:disabled { cursor: default; opacity: 0.6; }
+.tarefa-texto { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.tarefa-texto b { font-weight: 550; overflow-wrap: anywhere; }
+.tarefa-texto p { margin: 0; color: var(--texto-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tarefa.feita b { text-decoration: line-through; color: var(--texto-3); font-weight: 500; }
+.tarefa-dados { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tarefa-dados:empty { display: none; }
+.linha-mini { display: inline-flex; align-items: center; gap: 4px; }
+
+/* formulários em janela */
+.campo-largo { grid-column: 1 / -1; }
+.obrigatorio { color: var(--vermelho); }
+
+@media (max-width: 620px) {
+  .linha-do-tempo { padding: 0 14px 14px; }
+  .abas { margin: 0 -14px; padding: 0 14px; gap: 18px; }
+}

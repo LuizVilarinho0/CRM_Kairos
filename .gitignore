@@ -1,0 +1,20 @@
+# segredos e configuração local — NUNCA no Git
+api/.env
+*.env
+!api/.env.exemplo
+# dependências e arquivos gerados
+api/.venv/
+web/node_modules/
+web/dist/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+# certificados e chaves (o ca.pem do Aiven fica só no computador / no Render)
+*.pem
+*.key
+# ferramentas locais
+.claude/
+.vscode/
+.idea/

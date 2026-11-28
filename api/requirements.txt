@@ -1,0 +1,12 @@
+# API do Kairos (Python 3.12+). Antes de atualizar: testar.bat (inclui a busca de falhas conhecidas).
+fastapi==0.162.*
+starlette>=1.10
+uvicorn==0.54.*
+pg8000==1.31.*
+pyotp==2.9.*
+segno==1.6.*
+cryptography>=45
+openpyxl==3.1.*
+requests==2.34.*   # consulta da Receita (herdado/receita.py, leads do OpenBot)
+mcp==2.3.0         # conector do Claude (MCP + OAuth), versão fixada
+boto3==1.*          # arquivos no Cloudflare R2 (API S3), ver kairos/armazenamento.py

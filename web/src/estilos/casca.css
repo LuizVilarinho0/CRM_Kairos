@@ -1,0 +1,271 @@
+/* =====================================================================
+   Casca do sistema: menu lateral, rodapé da pessoa, barra do celular e gaveta.
+   (Tudo da casca fica aqui; layout.css e tema.css não mexem mais no menu.)
+
+   Alinhamento: os ícones do menu, a lupa da busca, o símbolo da marca e a foto têm o MESMO centro
+   (33 px da borda). Por isso, ao recolher o menu, nenhum ícone sai do lugar: só o texto some.
+     menu aberto 248 px · recolhido 66 px · respiro lateral 12 px · ícone 18 px
+   ===================================================================== */
+
+.casca {
+  --larg-menu: 248px;
+  --pad-menu: 12px;
+  display: grid;
+  grid-template-columns: var(--larg-menu) minmax(0, 1fr);
+  align-content: start;
+  min-height: 100dvh;
+  transition: grid-template-columns var(--medio) var(--mola);
+}
+.casca.recolhido { --larg-menu: 66px; }
+
+.pular { position: absolute; left: -999px; top: 8px; z-index: 50; padding: 8px 14px; border-radius: var(--r-m); background: var(--primario); color: var(--sobre-acento); }
+.pular:focus { left: 12px; }
+
+/* ---------------------------------------------------------------- menu lateral */
+.lateral {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px var(--pad-menu) 12px;
+  background: var(--superficie);
+  border-right: 1px solid var(--linha);
+  overflow: hidden;
+}
+
+/* marca: símbolo de 28 px centrado na coluna dos ícones (12 + 7 + 14 = 33) */
+.lateral-marca {
+  display: flex; align-items: center; gap: 10px; flex: none;
+  height: 40px; padding: 0 0 0 7px; margin-bottom: 14px;
+  border-radius: var(--r-m); color: inherit; text-decoration: none;
+}
+.lateral-marca .simbolo-marca { flex: none; }
+.lateral-marca .nome-marca { margin-left: 3px; }
+.lateral-marca:focus-visible { outline-offset: 0; }
+
+/* busca: parece um campo; lupa de 16 px com o centro em 33 px (12 + 1 de borda + 12 + 8) */
+.busca-global-botao {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%; height: 38px; margin: 0 0 6px;
+  padding: 0 8px 0 12px; border: 1px solid var(--linha); border-radius: var(--r-m);
+  background: var(--superficie-2); color: var(--texto-3);
+  font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden;
+  transition: border-color var(--rapido), background var(--rapido), color var(--rapido);
+}
+.busca-global-botao:hover { border-color: var(--linha-forte); color: var(--texto-2); background: var(--superficie); }
+.busca-global-botao svg { flex: none; }
+.busca-global-botao > span { flex: 1; min-width: 0; }
+.busca-global-botao kbd {
+  flex: none; font: 500 11px/1 var(--fonte); padding: 4px 6px; border-radius: 5px;
+  border: 1px solid var(--linha); background: var(--superficie); color: var(--texto-3);
+}
+
+/* telas, em grupos */
+.menu {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  margin: 0 calc(-1 * var(--pad-menu)); padding: 0 var(--pad-menu) 8px;
+  scrollbar-width: none;
+}
+.menu::-webkit-scrollbar { display: none; }
+.menu-grupo { display: grid; gap: 2px; }
+.menu-grupo-nome {
+  display: block; height: 30px; padding: 12px 12px 0; margin: 0;
+  font-size: 12px; font-weight: 500; line-height: 18px; color: var(--texto-3);
+  white-space: nowrap; overflow: hidden;
+}
+
+.menu-item {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 36px; padding: 0 12px;
+  border: 0; border-radius: var(--r-m);
+  background: transparent; color: var(--texto-2);
+  font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background var(--rapido), color var(--rapido);
+}
+.menu-item svg { flex: none; color: var(--texto-3); transition: color var(--rapido); }
+@media (hover: hover) {
+  .menu-item:hover { background: var(--superficie-3); color: var(--texto); }
+  .menu-item:hover svg { color: var(--texto-2); }
+}
+.menu-item.active { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.menu-item.active svg { color: var(--acento); }
+.menu-item:focus-visible { outline-offset: -2px; }
+
+.menu-texto {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: opacity var(--rapido) ease;
+}
+
+/* ---------------------------------------------------------------- rodapé: foto + Configurações, Recolher, Sair */
+.menu-rodape {
+  display: flex; align-items: center; gap: 2px; flex: none;
+  padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--linha);
+}
+.menu-rodape-acoes { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+
+.botao-pessoa {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+  transition: box-shadow var(--rapido);
+}
+.botao-pessoa:hover, .botao-pessoa[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--superficie-3); }
+/* Em Configurações / Conectar uma IA (só no computador): anel fino azul em volta da foto e um pulso suave que
+   se expande e some, dizendo "você está na sua conta". Só transform e opacity (roda na placa de vídeo).
+   Com "reduzir movimento" fica só o anel parado. */
+@media (min-width: 901px) {
+  .lateral .botao-pessoa { position: relative; }
+  .lateral .botao-pessoa.ativo, .lateral .botao-pessoa.ativo:hover { box-shadow: none; }
+  .lateral .botao-pessoa.ativo::before, .lateral .botao-pessoa.ativo::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 1.5px var(--acento);
+  }
+  .lateral .botao-pessoa.ativo::after { animation: pulso-conta 2.4s var(--mola) infinite; }
+}
+@keyframes pulso-conta {
+  0% { opacity: 0.55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.32); }
+}
+@media (prefers-reduced-motion: reduce) { .lateral .botao-pessoa.ativo::after { animation: none; opacity: 0; } }
+:root[data-movimento="reduzido"] .lateral .botao-pessoa.ativo::after { animation: none; opacity: 0; }
+
+.botao-rodape {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--r-m); background: transparent; color: var(--texto-3);
+  cursor: pointer; text-decoration: none;
+  transition: background var(--rapido), color var(--rapido), transform 120ms var(--mola);
+}
+.botao-rodape:active { transform: scale(0.94); }
+@media (hover: hover) { .botao-rodape:hover { background: var(--superficie-3); color: var(--texto); } }
+.botao-rodape.active { background: var(--acento-suave); color: var(--acento); }
+
+/* menu da pessoa: abre para cima, a partir da foto. Fica no <body> (a lateral corta o que passa da borda);
+   left e bottom vêm da posição da foto (Casca.tsx). */
+.menu-pessoa-fundo { position: fixed; inset: 0; z-index: 44; }
+.menu-pessoa {
+  position: fixed; z-index: 45;
+  width: 248px; max-width: calc(100vw - 16px); padding: 6px;
+  background: var(--superficie-alta); border-radius: var(--r-l); box-shadow: var(--sombra-alta);
+  transform-origin: 16px 100%;
+  animation: menu-pessoa-entra 160ms var(--mola) backwards;
+}
+@keyframes menu-pessoa-entra { from { opacity: 0; transform: scale(0.97) translateY(4px); } }
+.menu-pessoa-quem { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--linha); }
+.menu-pessoa-quem > span { display: grid; min-width: 0; line-height: 1.3; }
+.menu-pessoa-quem b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-pessoa-quem .mini { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-pessoa .menu-item { height: 34px; padding: 0 8px; font-weight: 450; }
+.menu-pessoa .menu-item .externo { margin-left: auto; width: 13px; }
+
+/* ---------------------------------------------------------------- menu recolhido: só ícones, nada sai do lugar */
+.recolhido .lateral .menu-texto, .recolhido .lateral .busca-global-botao kbd { opacity: 0; pointer-events: none; width: 0; }
+/* cada item vira um quadrado de 36 px com o ícone no meio (centro em 12 + 3 + 18 = 33, o mesmo de antes):
+   o fundo do mouse e o da tela aberta ficam só em volta do ícone, como na lupa e nos botões do rodapé */
+.recolhido .lateral .menu-item { width: 36px; padding: 0 9px; margin-left: 3px; gap: 0; }
+.recolhido .lateral .busca-global-botao {
+  width: 36px; height: 36px; margin-left: 3px; padding: 0 0 0 9px; gap: 0;
+  border-color: transparent; background: transparent;
+}
+@media (hover: hover) { .recolhido .lateral .busca-global-botao:hover { background: var(--superficie-3); color: var(--texto); } }
+.recolhido .lateral .menu-grupo-nome { font-size: 0; height: 17px; padding: 8px 0; }
+.recolhido .lateral .menu-grupo-nome::after { content: ""; display: block; width: 18px; height: 1px; margin-left: 12px; background: var(--linha-forte); }
+.recolhido .lateral .menu-grupo:first-child .menu-grupo-nome { height: 4px; padding: 0; }
+.recolhido .lateral .menu-grupo:first-child .menu-grupo-nome::after { display: none; }
+.recolhido .lateral .menu-rodape { flex-direction: column; align-items: flex-start; gap: 4px; }
+.recolhido .lateral .menu-rodape-acoes { flex-direction: column; align-items: flex-start; margin-left: 0; gap: 4px; }
+.recolhido .lateral .botao-pessoa { margin-left: 0; }
+.recolhido .lateral .botao-rodape { margin-left: 3px; }
+
+/* ---------------------------------------------------------------- conteúdo */
+.conteudo {
+  --pad-topo: 24px; --pad-lado: clamp(16px, 2.6vw, 36px); --pad-base: 48px;
+  min-width: 0;
+  padding: var(--pad-topo) var(--pad-lado) var(--pad-base);
+}
+
+.topo-celular, .gaveta-fundo { display: none; }
+
+/* ---------------------------------------------------------------- celular e tablet: barra no topo + gaveta */
+@media (max-width: 900px) {
+  .casca, .casca.recolhido { grid-template-columns: minmax(0, 1fr); }
+  .lateral, .so-desktop { display: none; }
+  .topo-celular {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 52px; padding: max(6px, env(safe-area-inset-top)) 8px 6px 4px;
+    background: var(--superficie); border-bottom: 1px solid var(--linha);
+  }
+  .topo-celular .marca-inicio { gap: 8px; color: inherit; text-decoration: none; }
+  .gaveta-fundo {
+    display: block; position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / 0.4);
+    animation: surgir var(--rapido) ease both;
+  }
+  .gaveta {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    width: min(288px, calc(100vw - 56px));
+    display: flex; flex-direction: column;
+    padding: max(14px, env(safe-area-inset-top)) var(--pad-menu) max(12px, env(safe-area-inset-bottom));
+    --pad-menu: 12px;
+    background: var(--superficie); border-right: 1px solid var(--linha);
+    animation: entrar-gaveta 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  .gaveta .lateral-marca { padding-right: 44px; }
+  .gaveta-fechar { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 8px; z-index: 1; }
+  .gaveta .menu-item { height: 44px; }
+  .conteudo { --pad-topo: 16px; --pad-lado: 16px; --pad-base: max(32px, env(safe-area-inset-bottom)); }
+}
+@keyframes entrar-gaveta { from { transform: translateX(-100%); } }
+
+@media (pointer: coarse) {
+  .menu-item { height: 44px; }
+  .botao-rodape { width: 44px; height: 44px; }
+}
+
+/* ---------------------------------------------------------------- Conversas no menu: número de não lidas */
+.menu-grupo-solto { margin-bottom: 2px; }
+.menu-icone { position: relative; display: grid; place-items: center; flex: none; }
+.menu-contador {
+  display: grid; place-items: center; flex: none; margin-left: auto;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+  background: var(--primario); color: var(--sobre-acento);
+  font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+/* menu recolhido: no lugar do número, um ponto no canto do ícone */
+.menu-ponto { display: none; position: absolute; top: -3px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--primario); box-shadow: 0 0 0 2px var(--superficie); }
+.recolhido .lateral .menu-ponto { display: block; }
+.recolhido .lateral .menu-contador { display: none; }
+/* celular: ícone das conversas na barra do topo, com o número */
+.topo-conversas { position: relative; }
+.topo-contador {
+  position: absolute; top: 3px; right: 1px; display: grid; place-items: center;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: var(--primario); color: var(--sobre-acento); box-shadow: 0 0 0 2px var(--superficie);
+  font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* versão nova publicada (componentes/AvisoAtualizacao.tsx) */
+.atualizar-aviso {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 65; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; max-width: calc(100vw - 32px);
+  background: var(--superficie-alta); border-radius: var(--r-l); box-shadow: var(--sombra-alta); font-size: 14px;
+}
+
+/* ---------------------------------------------------------------- presença (componentes/Presenca.tsx, migração 043)
+   bolinha no canto de baixo da foto: verde (online, ✓), laranja (ausente, relógio), cinza (offline, só o contorno).
+   O anel da cor do fundo separa a bolinha da foto. */
+.presenca-foto { position: relative; display: inline-grid; flex: none; }
+.presenca-ponto {
+  position: absolute; right: -1px; bottom: -1px;
+  display: grid; place-items: center; border-radius: 50%;
+  color: #fff; box-shadow: 0 0 0 2px var(--superficie);
+}
+.presenca-ponto.online { background: var(--verde); }
+.presenca-ponto.ausente { background: var(--laranja); }
+.presenca-ponto.offline { background: var(--superficie); box-shadow: 0 0 0 2px var(--superficie), inset 0 0 0 2px var(--texto-3); }
+.lateral .presenca-ponto, .gaveta .presenca-ponto { box-shadow: 0 0 0 2px var(--superficie); }
+.lateral .presenca-ponto.offline, .gaveta .presenca-ponto.offline { box-shadow: 0 0 0 2px var(--superficie), inset 0 0 0 2px var(--texto-3); }
+.chat-item.ativo .presenca-ponto:not(.offline), .chat-pessoa.escolhida .presenca-ponto:not(.offline) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acento) 8%, var(--superficie)); }
+.presenca-texto.online { color: var(--verde); }
+.presenca-texto.ausente { color: var(--laranja); }

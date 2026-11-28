@@ -1,0 +1,12 @@
+/* Tela "sem internet" do app instalado (offline.html, servida pelo sw.js). Sem dependências do site. */
+:root { color-scheme: light dark; --fundo: #f7f7f8; --texto: #1a1a1e; --texto-2: #55555e; --botao: #1a1a1e; --sobre-botao: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --fundo: #0f0f11; --texto: #ededf0; --texto-2: #b3b3bb; --botao: #ededf0; --sobre-botao: #17171a; }
+}
+html, body { margin: 0; min-height: 100%; background: var(--fundo); color: var(--texto); }
+body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: grid; place-items: center; min-height: 100dvh; padding: 24px; box-sizing: border-box; }
+.caixa { max-width: 360px; text-align: center; display: grid; justify-items: center; gap: 12px; }
+.caixa img { border-radius: 14px; }
+h1 { margin: 8px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; color: var(--texto-2); }
+.botao { margin-top: 8px; display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 8px; background: var(--botao); color: var(--sobre-botao); font-weight: 600; text-decoration: none; }

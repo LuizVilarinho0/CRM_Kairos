@@ -1,0 +1,371 @@
+/* =====================================================================
+   Kairos — base do visual (cores, texto, painéis, botões e campos)
+
+   Fundo cor de papel (#F4EFE6), painéis brancos com borda fina e a paleta da marca Kairos:
+   TINTA (#16171B) no texto e no botão principal e o dourado INSTANTE (#D9A23F) como destaque
+   (escurecido para #8A5F12 no texto e nos links do tema claro, para ter contraste). Usado com moderação.
+   Gráficos: dourado como série principal e azul-ardósia como segunda série.
+   Verde, laranja e vermelho ficam para avisos e variações, sempre com ícone ou texto junto
+   (a cor nunca é a única informação). Sem degradê, brilho, vidro ou sombra colorida.
+   As cores de TODO o site saem daqui (claro, escuro e alto contraste).
+   Preferências da pessoa (tela Configurações, preferencias.ts) chegam como atributos no <html>:
+   data-tema, data-letra, data-densidade, data-movimento e data-contraste.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+  --fonte: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* destaque: dourado Instante (escurecido no texto) e botão principal cor de tinta */
+  --acento: #8a5f12;
+  --acento-forte: #6e4b0c;
+  --acento-suave: rgb(217 162 63 / 0.14);
+  --acento-suave-2: rgb(217 162 63 / 0.24);
+  --sobre-acento: #ffffff;
+  --primario: #16171b;
+  --primario-forte: #2c2d33;
+  --azul: #a0711c;
+  --azul-suave: rgb(217 162 63 / 0.14);
+  --dica-fundo: #16171b;
+  --dica-texto: #f4efe6;
+
+  /* texto */
+  --texto: #16171b;
+  --texto-2: #4d4f55;
+  --texto-3: #626469;
+
+  /* avisos */
+  --verde: #1a7f4e;
+  --verde-suave: rgb(26 127 78 / 0.1);
+  --vermelho: #c0342c;
+  --vermelho-suave: rgb(192 52 44 / 0.08);
+  --laranja: #ad5a0a;
+  --laranja-suave: rgb(173 90 10 / 0.1);
+  --amarelo: #8a5a00;
+  --amarelo-suave: rgb(202 138 4 / 0.14);
+  --whatsapp: #1c9a52;          /* ícone (verde da marca, escurecido para enxergar no branco) */
+  --whatsapp-texto: #0f6b37;
+  --whatsapp-fundo: rgb(37 211 102 / 0.12);
+  --whatsapp-borda: rgb(28 154 82 / 0.28);
+
+  /* superfícies: página → menu e painéis → detalhes dentro do painel */
+  --fundo: #f4efe6;
+  --superficie: #ffffff;
+  --superficie-2: #faf8f4;
+  --superficie-3: #f2eee7;
+  --superficie-4: #e8e2d8;
+  --superficie-alta: #ffffff;
+  --superficie-ativa: #ffffff;
+  --campo: #ffffff;
+  --linha: #e8e3da;
+  --linha-forte: #d6cfc3;
+  --sombra: 0 1px 2px rgb(22 23 27 / 0.05);
+  --sombra-alta: 0 0 0 1px rgb(22 23 27 / 0.06), 0 14px 36px -12px rgb(22 23 27 / 0.24);
+
+  /* gráficos (par conferido para daltonismo: dourado × azul-ardósia, claro e escuro) */
+  --g-serie-1: #b7832a;
+  --g-serie-2: #3f6283;
+  --g-area: rgb(217 162 63 / 0.14);
+  --g-area-forte: rgb(217 162 63 / 0.26);
+  --g-grade: rgb(0 0 0 / 0.07);
+  --g-superficie: #ffffff;
+
+
+  /* forma e movimento */
+  --r-xl: 14px;
+  --r-l: 12px;
+  --r-m: 8px;
+  --r-s: 6px;
+  --mola: cubic-bezier(0.23, 1, 0.32, 1);   /* sai rápido e desacelera no fim, sem "quicar" */
+  --rapido: 140ms;
+  --medio: 220ms;
+  --zoom: 1;                                 /* tamanho do texto (Configurações) */
+  /* marca: quadrado cor de tinta + gota dourada (Instante) */
+  --logo-fundo: #16171b;
+  --logo-gota: #d9a23f;
+}
+
+/* alto contraste (claro): textos mais escuros, bordas visíveis. Vem ANTES do escuro, que tem as próprias cores. */
+:root[data-contraste="alto"] {
+  --texto: #0b0c0f;
+  --texto-2: #2e3138;
+  --texto-3: #474b53;
+  --linha: #b9b1a4;
+  --linha-forte: #8f8779;
+  --acento: #5e400a;
+  --primario: #0b0c0f;
+  --primario-forte: #000000;
+  --acento-suave: rgb(138 95 18 / 0.16);
+}
+
+/* escuro: grafite cor de tinta. Vale quando o sistema da pessoa está no escuro (e ela não escolheu o claro)
+   ou quando ela escolheu o escuro em Configurações. Os dois blocos têm de ficar iguais. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --acento: #e2b65e;
+    --acento-forte: #eecb85;
+    --acento-suave: rgb(217 162 63 / 0.14);
+    --acento-suave-2: rgb(217 162 63 / 0.24);
+    --sobre-acento: #16171b;
+    --primario: #d9a23f;
+    --primario-forte: #e6b65a;
+    --azul: #d9a23f;
+    --azul-suave: rgb(217 162 63 / 0.15);
+    --dica-fundo: #f4efe6;
+    --dica-texto: #16171b;
+    --texto: #ececef;
+    --texto-2: #b3b4bb;
+    --texto-3: #8b8d96;
+    --verde: #4cc38a;
+    --verde-suave: rgb(76 195 138 / 0.13);
+    --vermelho: #f07a72;
+    --vermelho-suave: rgb(240 122 114 / 0.13);
+    --laranja: #e8a45a;
+    --laranja-suave: rgb(232 164 90 / 0.13);
+    --amarelo: #e0b340;
+    --amarelo-suave: rgb(224 179 64 / 0.13);
+    --whatsapp: #3fd47c;
+    --whatsapp-texto: #74e3a3;
+    --whatsapp-fundo: rgb(37 211 102 / 0.13);
+    --whatsapp-borda: rgb(63 212 124 / 0.3);
+    --fundo: #0f1013;
+    --superficie: #16171b;
+    --superficie-2: #1b1c21;
+    --superficie-3: #222328;
+    --superficie-4: #2b2c32;
+    --superficie-alta: #1c1d22;
+    --superficie-ativa: #303137;
+    --campo: #1a1b20;
+    --linha: #26272d;
+    --linha-forte: #34363d;
+    --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+    --sombra-alta: 0 0 0 1px rgb(255 255 255 / 0.07), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --g-serie-1: #d9a23f;
+    --g-serie-2: #7fa3c7;
+    --g-area: rgb(217 162 63 / 0.13);
+    --g-area-forte: rgb(217 162 63 / 0.26);
+    --g-grade: rgb(255 255 255 / 0.07);
+    --g-superficie: #16171b;
+
+    --logo-fundo: #2a2b31;
+    --logo-gota: #d9a23f;
+  }
+  :root[data-contraste="alto"]:not([data-tema="claro"]) {
+    --texto: #ffffff; --texto-2: #d6d7dc; --texto-3: #b4b6be;
+    --linha: #4a4c53; --linha-forte: #6b6e76; --acento: #f0cf8a; --primario: #e6b65a;
+  }
+}
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --acento: #e2b65e;
+  --acento-forte: #eecb85;
+  --acento-suave: rgb(217 162 63 / 0.14);
+  --acento-suave-2: rgb(217 162 63 / 0.24);
+  --sobre-acento: #16171b;
+  --primario: #d9a23f;
+  --primario-forte: #e6b65a;
+  --azul: #d9a23f;
+  --azul-suave: rgb(217 162 63 / 0.15);
+  --dica-fundo: #f4efe6;
+  --dica-texto: #16171b;
+  --texto: #ececef;
+  --texto-2: #b3b4bb;
+  --texto-3: #8b8d96;
+  --verde: #4cc38a;
+  --verde-suave: rgb(76 195 138 / 0.13);
+  --vermelho: #f07a72;
+  --vermelho-suave: rgb(240 122 114 / 0.13);
+  --laranja: #e8a45a;
+  --laranja-suave: rgb(232 164 90 / 0.13);
+  --amarelo: #e0b340;
+  --amarelo-suave: rgb(224 179 64 / 0.13);
+  --whatsapp: #3fd47c;
+  --whatsapp-texto: #74e3a3;
+  --whatsapp-fundo: rgb(37 211 102 / 0.13);
+  --whatsapp-borda: rgb(63 212 124 / 0.3);
+  --fundo: #0f1013;
+  --superficie: #16171b;
+  --superficie-2: #1b1c21;
+  --superficie-3: #222328;
+  --superficie-4: #2b2c32;
+  --superficie-alta: #1c1d22;
+  --superficie-ativa: #303137;
+  --campo: #1a1b20;
+  --linha: #26272d;
+  --linha-forte: #34363d;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sombra-alta: 0 0 0 1px rgb(255 255 255 / 0.07), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --g-serie-1: #d9a23f;
+  --g-serie-2: #7fa3c7;
+  --g-area: rgb(217 162 63 / 0.13);
+  --g-area-forte: rgb(217 162 63 / 0.26);
+  --g-grade: rgb(255 255 255 / 0.07);
+  --g-superficie: #16171b;
+
+  --logo-fundo: #2a2b31;
+  --logo-gota: #d9a23f;
+}
+:root[data-tema="escuro"][data-contraste="alto"] {
+  --texto: #ffffff; --texto-2: #d6d7dc; --texto-3: #b4b6be;
+  --linha: #4a4c53; --linha-forte: #6b6e76; --acento: #f0cf8a; --primario: #e6b65a;
+}
+
+/* tamanho do texto (Configurações): amplia o conteúdo, o menu e as janelas */
+:root[data-letra="grande"] { --zoom: 1.08; }
+:root[data-letra="maior"] { --zoom: 1.16; }
+:root[data-letra] :is(.conteudo, .modal, .lateral > *, .gaveta > *, .topo-celular) { zoom: var(--zoom); }
+
+/* movimento reduzido escolhido em Configurações: igual ao "reduzir movimento" do sistema (mais abaixo) */
+:root[data-movimento="reduzido"] *, :root[data-movimento="reduzido"] *::before, :root[data-movimento="reduzido"] *::after {
+  animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important;
+}
+
+/* ---------------------------------------------------------------- base */
+*, *::before, *::after { box-sizing: border-box; }
+* { scrollbar-width: thin; scrollbar-color: var(--linha-forte) transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--fonte);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+#root { min-height: 100dvh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--acento); text-decoration: none; }
+b, strong { font-weight: 600; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- painel
+   (a classe ainda se chama "vidro", do visual antigo: hoje é um painel sólido com borda fina) */
+.vidro {
+  position: relative;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-l);
+}
+.vidro-forte { background: var(--superficie-alta); }
+.vidro-sutil { background: var(--superficie-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* ---------------------------------------------------------------- botões */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-weight: 500;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--rapido), border-color var(--rapido), color var(--rapido), opacity var(--rapido);
+  -webkit-tap-highlight-color: transparent;
+}
+.botao:disabled { opacity: 0.5; cursor: not-allowed; }
+.botao-primario { color: var(--sobre-acento); background: var(--primario); }
+.botao-primario:hover:not(:disabled) { background: var(--primario-forte); }
+.botao-primario.perigo-cheio { color: #fff; background: var(--vermelho); }
+.botao-primario.perigo-cheio:hover:not(:disabled) { background: color-mix(in srgb, var(--vermelho) 86%, #000); }
+.botao-vidro, .botao-sutil { color: var(--texto); background: var(--superficie); border-color: var(--linha-forte); }
+.botao-vidro:hover:not(:disabled), .botao-sutil:hover:not(:disabled) { background: var(--superficie-3); }
+.botao-fantasma { background: transparent; color: var(--texto-2); }
+.botao-fantasma:hover:not(:disabled) { background: var(--superficie-3); color: var(--texto); }
+.botao-texto { background: transparent; color: var(--acento); padding: 0 8px; }
+.botao-texto:hover:not(:disabled) { background: var(--acento-suave); }
+.botao-icone { width: 32px; padding: 0; }
+.botao-mini { min-height: 26px; padding: 0 8px; font-size: 13px; border-radius: 6px; }
+.botao-mini.botao-icone { width: 26px; padding: 0; }
+.botao.perigo:not(.botao-primario) { color: var(--vermelho); }
+/* WhatsApp: verde da marca só neste botão (abre a conversa); com texto ou só o ícone (.botao-icone) */
+.botao-whatsapp {
+  color: var(--whatsapp-texto); background: var(--whatsapp-fundo); border-color: var(--whatsapp-borda); font-weight: 550;
+  transition: background var(--rapido), border-color var(--rapido), transform 120ms var(--mola);
+}
+.botao-whatsapp:hover:not(:disabled) { background: color-mix(in srgb, var(--whatsapp) 20%, transparent); border-color: color-mix(in srgb, var(--whatsapp) 45%, transparent); }
+.botao-whatsapp:active { transform: scale(0.97); }
+.icone-whatsapp { flex: none; display: block; color: var(--whatsapp); }
+.botao-sutil.perigo:hover:not(:disabled) { background: var(--vermelho-suave); }
+@media (pointer: coarse) {            /* dedo: alvos maiores */
+  .botao { min-height: 40px; }
+  .botao-icone { width: 40px; }
+  .botao-mini { min-height: 34px; }
+  .botao-mini.botao-icone { width: 34px; }
+}
+
+/* ---------------------------------------------------------------- campos */
+.campo { display: grid; gap: 6px; }
+.campo label { font-size: 13px; font-weight: 500; color: var(--texto-2); }
+.entrada {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--linha-forte);
+  background: var(--campo);
+  outline: none;
+  transition: border-color var(--rapido), box-shadow var(--rapido);
+}
+.entrada:hover { border-color: color-mix(in srgb, var(--texto-3) 55%, var(--linha-forte)); }
+.entrada:focus, .entrada:focus-within { border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-suave); }
+.entrada::placeholder { color: var(--texto-3); }
+.entrada.area { padding: 8px 10px; }
+select.entrada {
+  appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--texto-3) 50%), linear-gradient(135deg, var(--texto-3) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+@media (pointer: coarse) { .entrada { min-height: 44px; } }
+
+/* erro que acabou de aparecer: um tremor curto chama a atenção para a mensagem */
+.erro-caixa {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--r-m);
+  background: var(--vermelho-suave);
+  color: var(--vermelho);
+  font-size: 14px;
+  font-weight: 500;
+  animation: tremer 280ms ease-out;
+}
+@keyframes tremer { 20% { transform: translateX(-4px); } 50% { transform: translateX(3px); } 80% { transform: translateX(-2px); } }
+.aviso-caixa { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-m); background: var(--acento-suave); color: var(--texto-2); font-size: 14px; }
+.aviso-caixa > svg { flex: none; margin-top: 1px; }
+
+/* ---------------------------------------------------------------- utilidades */
+.linha { display: flex; align-items: center; gap: 12px; }
+.coluna { display: grid; gap: 12px; }
+.sub { color: var(--texto-2); }
+.mini { font-size: 12.5px; color: var(--texto-3); }
+.rotulo { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-3); }
+.girando { animation: girar 0.9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+/* backwards (e não both): ao terminar, a página não fica "transformada" e as janelas (position: fixed)
+   continuam centralizadas na TELA, não lá embaixo da página */
+.aparecer { animation: aparecer var(--medio) var(--mola) backwards; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes surgir { from { opacity: 0; } }
+
+/* celular/tablet: campos com letra de 16 px. Abaixo disso o Safari do iPhone dá zoom ao tocar no campo e não volta.
+   (Travar o zoom com maximum-scale também resolveria, mas tiraria da pessoa o gesto de ampliar a tela.) */
+@media (hover: none), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
