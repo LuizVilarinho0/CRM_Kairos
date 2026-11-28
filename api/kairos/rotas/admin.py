@@ -21,8 +21,8 @@ from .clientes import Ramo
 from .sessao import exigir_tela, usuario_logado
 
 rotas = APIRouter(prefix="/api/admin", tags=["administração"])
-TELAS_VALIDAS = ("dashboard", "relatorio", "ultimas", "carteira", "oportunidades", "contatos", "campanhas", "metas",
-                 "usuarios", "spc")
+TELAS_VALIDAS = ("dashboard", "relatorio", "ultimas", "funil", "carteira", "oportunidades", "contatos", "campanhas",
+                 "metas", "usuarios", "spc", "fiscal_simulador", "fiscal_classificacao")
 
 
 def _ip_permitido(req: Request) -> bool:
