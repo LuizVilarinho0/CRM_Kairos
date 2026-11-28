@@ -33,7 +33,9 @@ ok(c.post("/api/sessao/entrar", json={"login": "beatriz", "senha": "x"}).status_
 ok(c.post("/api/sessao/entrar", json={"login": "beatriz", "senha": "x"},
           headers={"Origin": "https://site-malicioso.com", "X-Kairos": "1"}).status_code == 403,
    "POST vindo de outro site -> 403")
-ok(TestClient(app, base_url="http://evil.com").get("/api/saude").status_code == 400, "host desconhecido -> 400")
+ok(TestClient(app, base_url="http://evil.com").get("/api/painel").status_code == 400, "host desconhecido -> 400")
+ok(TestClient(app, base_url="http://10.0.0.5:10000").get("/api/saude").status_code == 200,
+   "checagem de saúde do Render pelo IP interno -> 200")
 ok(c.post("/api/sessao/entrar", json={"login": "beatriz", "senha": "errada"}, headers=H).status_code == 401,
    "senha errada -> 401")
 ok(c.get("/api/painel").status_code == 401, "painel sem login -> 401")

@@ -22,9 +22,20 @@ from .seguranca import Protecao
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("kairos")
 
+
+class HostsAceitos(TrustedHostMiddleware):
+    """Recusa hosts fora de HOSTS, menos em /api/saude: a checagem de saúde do Render chama pelo IP interno."""
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path") == "/api/saude" and scope.get("method") in ("GET", "HEAD"):
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
+
+
 app = FastAPI(title="Kairos", docs_url=None, redoc_url=None, openapi_url=None)   # sem documentação pública
 app.add_middleware(Protecao)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(CFG.hosts))
+app.add_middleware(HostsAceitos, allowed_hosts=list(CFG.hosts))
 # respostas comprimidas: as listas (JSON) caem para ~1/6 do tamanho e o site (JavaScript) de 495 KB para 140 KB
 app.add_middleware(GZipMiddleware, minimum_size=1024, exclude_content_types=DEFAULT_EXCLUDED_CONTENT_TYPES + (
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",))   # o Excel já é um zip
