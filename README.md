@@ -100,6 +100,11 @@ Senha de todos: **`Instante-Dourado-26`** (troque depois de apresentar, se o sit
 cada um cadastra o app autenticador (verificação em 2 etapas, obrigatória). Os usuários da demonstração estão
 liberados para entrar a qualquer hora; o horário de expediente (seg–sex, 8h–18h) vale para quem for criado depois.
 
+**Site aberto para visitantes:** o perfil **Demonstração** (migração 046) entra só com usuário e senha, sem a
+verificação em 2 etapas, a qualquer dia e hora, e não deixa trocar a senha. Vê a empresa toda (telas de gestor, menos
+a Consulta SPC). Crie um usuário (ex.: `visitante`) nesse perfil em *Usuários* e divulgue o login e a senha. Para
+fechar a demonstração, mova ou desative esse usuário.
+
 ## Banco (`configurar_banco.bat`)
 Rodar só no computador do gestor/TI, **sempre que chegar uma migração nova** em `banco/migracoes/`. Ele pede a
 Service URI do Aiven (usuário `avnadmin`; não fica gravada) e aplica só as migrações que faltam, cada uma numa

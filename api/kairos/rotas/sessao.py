@@ -198,7 +198,8 @@ def entrar(dados: Entrar, req: Request, resp: Response):
         _encerrar(r.get("token") or "")
         log.error("login_web sem usuario_id: falta aplicar a migração 014")
         raise HTTPException(503, "O servidor precisa de uma atualização (migração 014). Rode o configurar_banco.bat.")
-    usuario = _entrar_com_dispositivo(req, r)
+    # perfil de demonstração (migração 046): o banco já abriu a sessão sem a verificação em duas etapas
+    usuario = chamar("eu", r["token"]) if r.get("demonstracao") else _entrar_com_dispositivo(req, r)
     if usuario:
         _apagar(resp, CFG.cookie_desafio)
         _gravar_sessao(resp, r["token"])
