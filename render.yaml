@@ -1,10 +1,14 @@
-# Render (plano free): Dashboard do Render > New > Blueprint > escolha este repositório.
+# HOMOLOGAÇÃO (demonstração pública, plano free): Dashboard do Render > New > Blueprint > este repositório.
+# Publica a branch "homologacao". Os CRMs dos clientes NÃO usam este arquivo: cada um é um Web Service próprio,
+# na branch "main" (README, "Homologação e clientes").
 # Os valores marcados com sync: false são pedidos na hora (ficam só no Render, nunca no Git). Passo a passo no README.
 services:
   - type: web
     name: kairos
     runtime: docker
     plan: free
+    branch: homologacao
+    autoDeploy: true
     region: virginia
     healthCheckPath: /api/saude
     envVars:

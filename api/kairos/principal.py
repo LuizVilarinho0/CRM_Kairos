@@ -5,6 +5,7 @@ Em produção (Render, com o Cloudflare na frente) ela serve também o site (web
 """
 import logging
 import mimetypes
+import time
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,7 +13,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .banco import ErroCRM, SemConexao, SemPermissao, SessaoExpirada
+from . import empresa
+from .banco import ErroCRM, SemConexao, SemPermissao, SessaoExpirada, chamar
 from .config import CFG, PASTA_SITE
 from .fiscal import rotas as fiscal
 from .claude import montagem as claude_mcp
@@ -94,6 +96,23 @@ async def _inesperado(req: Request, e: Exception):
 @app.get("/api/saude")
 def saude():
     return {"ok": True}
+
+
+_publico: dict = {"em": 0.0, "dados": None}
+
+
+@app.get("/api/publico")
+def publico():
+    """Tela de entrada (antes do login): nome da empresa e se a demonstração para visitantes está ligada (banco,
+    migração 048). Guardado por 60 s."""
+    if _publico["dados"] is None or time.monotonic() - _publico["em"] > 60:
+        try:
+            demo = bool((chamar("publico", None) or {}).get("demonstracao"))
+        except Exception:  # noqa: BLE001
+            demo = False   # banco sem a 048 ou fora do ar: sem o botão
+        nome = empresa.NOME_TELA or ("Aurora Térmica · demonstração" if demo else "")
+        _publico.update(em=time.monotonic(), dados={"empresa": nome, "demonstracao": demo})
+    return _publico["dados"]
 
 
 # ---------------------------------------------------------------- site (React compilado)

@@ -1,0 +1,6 @@
+# Lista de bancos para o atualizar_todos.bat. Copie para banco/clientes/clientes.txt (essa pasta fica FORA do Git).
+# Uma linha por banco:  nome = Service URI do Aiven (usuário avnadmin, com a senha)
+# O certificado de cada um vai em banco/clientes/<nome>.pem (Aiven: Overview > Connection information > CA certificate).
+#
+# homologacao = postgres://avnadmin:SENHA@kairos-homologacao-xxxx.aivencloud.com:12345/defaultdb?sslmode=require
+# cliente-a   = postgres://avnadmin:SENHA@kairos-cliente-a-xxxx.aivencloud.com:12345/defaultdb?sslmode=require

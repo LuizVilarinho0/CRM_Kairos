@@ -54,7 +54,7 @@ def erro_http(e: ErroCRM, status: int = 400):
 # versões, SPC de outros) NÃO entra: fica só no programa do Admin.
 PERMITIDAS = {
     "login_web", "logout", "eu", "trocar_senha",
-    "demo_entrar", "demo_encerrar",   # visitantes da demonstração (migração 047)
+    "demo_entrar", "demo_encerrar", "publico",   # visitantes da demonstração (migrações 047 e 048)
     "atalhos_favoritos", "atalhos_favoritos_definir",   # Home (migração 027)
     "minhas_tarefas", "busca_global",   # Home: minhas tarefas; busca global (migração 032)
     # funil de vendas (migração 033)

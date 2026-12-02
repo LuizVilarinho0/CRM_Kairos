@@ -1,9 +1,8 @@
 import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, PlayCircle, ShieldCheck, Smartphone } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { api, ErroApi, type RespostaEntrar, type Usuario } from '../api'
 import { CodigoOTP } from '../componentes/CodigoOTP'
 import { IconeApp, NomeMarca } from '../componentes/Marca'
-import { EMPRESA } from '../empresa'
 import { useSessao } from '../sessao'
 import { regrasSenha } from '../senha'
 
@@ -21,6 +20,9 @@ export function Entrar() {
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [sucesso, setSucesso] = useState('')
+  // nome da empresa e demonstração ligada vêm do servidor: a mesma versão do site serve todos os clientes
+  const [publico, setPublico] = useState<{ empresa: string; demonstracao: boolean } | null>(null)
+  useEffect(() => { api.get<{ empresa: string; demonstracao: boolean }>('/publico').then(setPublico).catch(() => undefined) }, [])
 
   const executar = async (acao: () => Promise<void>) => {
     setErro('')
@@ -45,7 +47,7 @@ export function Entrar() {
           <IconeApp tamanho={56} />
           <div>
             <h1><NomeMarca altura={30} /></h1>
-            <p className="sub">{EMPRESA.nome}</p>
+            {publico?.empresa && <p className="sub">{publico.empresa}</p>}
           </div>
         </header>
 
@@ -64,7 +66,7 @@ export function Entrar() {
           })} />
         )}
 
-        {etapa.tipo === 'senha' && (
+        {etapa.tipo === 'senha' && publico?.demonstracao && (
           <div className="entrada-demo">
             <button type="button" className="botao botao-vidro" disabled={ocupado}
               onClick={() => executar(async () => {

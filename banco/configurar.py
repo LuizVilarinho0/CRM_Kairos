@@ -4,6 +4,8 @@
     configurar_banco.bat --redefinir-admin       esqueceu a senha do admin
     configurar_banco.bat --nova-senha-site       troca a senha do papel crm_web (a API do site)
     configurar_banco.bat --nova-senha-servico    troca a senha do papel crm_servico (sincronização com o ERP)
+    configurar_banco.bat --demonstracao sim|nao  liga/desliga a demonstração para visitantes (migração 048)
+    configurar_banco.bat --salvar-demo           guarda os dados atuais como a foto da demonstração (047)
 
 O que faz:
   1. Pede a Service URI do Aiven (usuário avnadmin). Ela é usada só nesta execução e não fica gravada.
@@ -62,7 +64,7 @@ def pedir_url_admin() -> str:
     return url
 
 
-def contexto_tls(url: str):
+def contexto_tls(url: str, ca: Path | None = None):
     """TLS verificado (cadeia + nome do host) com o certificado do Aiven: api/certificado/ca.pem ou a variável
     CA_CERT_PEM. Sem TLS só para um banco local de desenvolvimento (localhost com sslmode=disable)."""
     u = urlparse(url)
@@ -70,6 +72,10 @@ def contexto_tls(url: str):
         if u.hostname not in ("localhost", "127.0.0.1", "::1"):
             raise Erro("sslmode=disable só é aceito para um banco local (localhost).")
         return None
+    if ca is not None:   # atualizar_todos.py: certificado do Aiven de cada cliente
+        if not ca.exists():
+            raise Erro(f"Certificado não encontrado em {ca}.")
+        return ssl.create_default_context(cafile=str(ca))
     pem = os.getenv("CA_CERT_PEM", "").strip()
     if pem:
         return ssl.create_default_context(cadata=pem.replace("\\n", "\n"))
@@ -79,9 +85,9 @@ def contexto_tls(url: str):
     return ssl.create_default_context(cafile=str(ARQ_CA))
 
 
-def conectar(url: str) -> pg.Connection:
+def conectar(url: str, ca: Path | None = None) -> pg.Connection:
     u = urlparse(url)
-    ctx = contexto_tls(url)
+    ctx = contexto_tls(url, ca)
     try:
         return pg.Connection(user=unquote(u.username or ""), password=unquote(u.password or ""),
                              host=u.hostname, port=u.port or 5432,
@@ -166,6 +172,9 @@ def garantir_papel_web(conn, u, rotacionar: bool):
     if ARQ_WEB_ENV.exists():
         atual = next((linha.split("=", 1)[1] for linha in ARQ_WEB_ENV.read_text(encoding="utf-8").splitlines()
                       if linha.strip().startswith("DATABASE_URL=")), "")
+    if f"//{PAPEL_WEB}:" in atual and urlparse(atual).hostname not in (None, u.hostname):
+        raise Erro(f"O api/.env é de outro banco ({urlparse(atual).hostname}). Para configurar um cliente novo, "
+                   "tire o api/.env da pasta antes (guarde-o se ainda precisar dele) e rode de novo.")
     if pode_entrar and not rotacionar and f"//{PAPEL_WEB}:" in atual:
         print(f"• Papel {PAPEL_WEB} (site) já existe e o api/.env já usa ele.")
         return
@@ -253,6 +262,8 @@ def main(argv=None):
     ap.add_argument("--redefinir-admin", action="store_true", help="define uma senha nova para o admin")
     ap.add_argument("--nova-senha-site", action="store_true", help="troca a senha do crm_web (api/.env e Render)")
     ap.add_argument("--nova-senha-servico", action="store_true", help="troca a senha do crm_servico (ERP)")
+    ap.add_argument("--demonstracao", choices=("sim", "nao"),
+                    help="liga (homologação) ou desliga (CRM de cliente) a demonstração para visitantes")
     ap.add_argument("--salvar-demo", action="store_true",
                     help="guarda os dados atuais como a foto da demonstração (o que cada visitante encontra)")
     a = ap.parse_args(argv)
@@ -266,11 +277,18 @@ def main(argv=None):
         garantir_papeis(conn, url, a.nova_senha_site, a.nova_senha_servico)
         aplicar_migracoes(conn)
         garantir_admin(conn, a.redefinir_admin)
+        if a.demonstracao:
+            conn.run("INSERT INTO crm.parametros VALUES ('demonstracao', :v) "
+                     "ON CONFLICT (chave) DO UPDATE SET valor = :v", v="1" if a.demonstracao == "sim" else "0")
+            print("• Demonstração para visitantes " + ("LIGADA (só na homologação!)." if a.demonstracao == "sim"
+                                                       else "desligada."))
         if a.salvar_demo:
             n = conn.run("SELECT crm.demo_salvar_foto()")[0][0]
             print(f"• Foto da demonstração salva ({n} tabelas): os próximos visitantes começam com os dados de agora.")
     except pg.DatabaseError as e:
         sys.exit(f"\n[ERRO] {mensagem(e)}")
+    except Erro as e:
+        sys.exit(f"\n[ERRO] {e}")
     finally:
         conn.close()
     garantir_chave_push()

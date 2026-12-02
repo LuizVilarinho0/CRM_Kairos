@@ -18,3 +18,5 @@ Thumbs.db
 .claude/
 .vscode/
 .idea/
+# lista de bancos dos clientes (senha mestra de cada um)
+banco/clientes/

@@ -77,10 +77,10 @@ testar, mas enche o plano gratuito do Aiven.
 | `ORIGENS`, `HOSTS` | endereço público do site (só produção) |
 | `R2_CONTA`, `R2_CHAVE_ID`, `R2_CHAVE_SEGREDO`, `R2_BALDE` | Cloudflare R2. Vazios = arquivos no banco |
 | `PUSH_CHAVE_PRIVADA` | avisos de mensagem no celular (gerada pelo `configurar_banco.bat`) |
-| `EMPRESA_NOME`, `EMPRESA_CURTO`, `EMPRESA_DESCRICAO` | nome da empresa nos textos do assistente de IA e do WhatsApp (padrão: a empresa fictícia) |
+| `EMPRESA_NOME`, `EMPRESA_CURTO`, `EMPRESA_DESCRICAO` | nome da empresa na tela de entrada e nos textos do assistente de IA e do WhatsApp (padrão: a empresa fictícia). **Obrigatório no CRM de cliente** |
 | `POOL` | conexões abertas com o banco ao mesmo tempo (padrão 8; dá para ~10-20 pessoas) |
 
-O nome da empresa que aparece no site (tela de entrada) fica em `web/src/empresa.ts`.
+Na tela de entrada aparece `EMPRESA_NOME`. Sem ele, aparece o nome da demonstração (se ela estiver ligada) ou nada.
 
 ## Demonstração (`popular_demo.bat`)
 Depois do `configurar_banco.bat`, o `popular_demo.bat` enche o banco com a Aurora Térmica (roda uma vez; num banco
@@ -117,6 +117,54 @@ Mudou os dados da demonstração e quer que os visitantes vejam assim? `configur
 Senão, o próximo visitante desfaz a mudança. O perfil **Demonstração** também serve para usuários criados à mão
 (sem 2 etapas e sem horário, mas sem o limite de 10 minutos).
 
+## Homologação e clientes
+Este repositório é um produto só, publicado em vários lugares. Cada cliente tem o **seu** CRM: banco no Aiven, Web
+Service no Render e bucket no R2 próprios. Nenhum cliente enxerga os dados de outro, e um problema num não derruba os
+outros. Todos rodam o mesmo código; o que muda são as variáveis de ambiente.
+
+| Onde | Branch | Banco | Demonstração |
+|---|---|---|---|
+| Homologação (o site de demonstração, `render.yaml`) | `homologacao` | dados fictícios (`popular_demo.bat`) | ligada |
+| CRM de cada cliente | `main` | dados do cliente (ERP) | desligada |
+
+**Como uma mudança chega aos clientes**
+1. Trabalhe e faça o push na branch `homologacao`. O Render publica a homologação sozinho.
+2. Migração nova? Aplique só na homologação: `configurar_banco.bat` com a Service URI dela.
+3. Teste na homologação.
+4. Aplique as migrações nos bancos de todos os clientes: `atualizar_todos.bat` (antes, `--conferir` mostra o que
+   falta em cada um).
+5. Junte na `main` (`git checkout main`, `git merge homologacao`, `git push`). O Render publica cada cliente.
+   As migrações vão antes do código: o código novo conta com elas, e as migrações não quebram o código antigo.
+
+**`atualizar_todos.bat`**: lê `banco/clientes/clientes.txt` (fora do Git; modelo em `banco/clientes.exemplo.txt`),
+uma linha `nome = Service URI` por banco, com o certificado em `banco/clientes/<nome>.pem`. Aplica o que falta em
+cada um e mostra um resumo; se um falhar, os outros seguem. Esse arquivo tem a senha mestra de cada banco: guarde o
+computador com disco criptografado (BitLocker).
+
+**Demonstração ligada ou desligada** (migração 048): quem decide é o banco (parâmetro `demonstracao`). O
+`popular_demo.bat` liga; todo banco novo nasce desligado. Desligada, o botão de visitante some, a entrada de
+visitante é recusada e o perfil Demonstração vira um perfil comum (com 2 etapas e horário). À mão:
+`configurar_banco.bat --demonstracao sim|nao`.
+
+**Novo cliente (≈ 20 min)**
+1. **Aiven:** crie um PostgreSQL (plano pago) com o nome do cliente. Baixe o CA certificate para
+   `api/certificado/ca.pem` e copie para `banco/clientes/<cliente>.pem`.
+2. **Banco:** tire o `api/.env` da pasta (ele é de outro ambiente; o `configurar_banco` recusa misturar dois
+   bancos) e rode `configurar_banco.bat` com a Service URI do cliente. Cria papéis, estrutura e o `admin`, e grava o acesso do
+   site no `api/.env`. **Não** rode o `popular_demo.bat`. Acrescente a linha do cliente no `clientes.txt`.
+3. **Chave:** `gerar_chave.bat` (uma `MFA_CHAVE` por cliente; guarde a cópia).
+4. **R2:** um bucket para o cliente (ex.: `kairos-<cliente>`) e um token Object Read & Write só nele.
+5. **Render:** *New > Web Service* > este repositório, branch **`main`**, runtime Docker, health check `/api/saude`,
+   plano pago. Em *Environment*, as mesmas chaves da tabela "Configuração", com os valores **deste** cliente:
+   `AMBIENTE=producao`, `DATABASE_URL` (do `api/.env`), `CA_CERT_PEM`, `MFA_CHAVE`, `PUSH_CHAVE_PRIVADA`, `R2_*`,
+   `EMPRESA_NOME`, `EMPRESA_CURTO`, `EMPRESA_DESCRICAO`. Depois do primeiro deploy, `ORIGENS` e `HOSTS` com o
+   endereço dele (ou um domínio próprio, ex.: `crm.cliente.com.br`).
+6. **ERP:** `ERP_MODO=api`, `ERP_URL`, `ERP_TOKEN` no `servico.env` do cliente (ver "ERP").
+7. **Entrega:** entre como `admin`, crie os usuários e perfis do cliente e confira que a tela de entrada mostra o
+   nome dele, **sem** o botão "Experimentar a demonstração".
+8. Terminado o cliente, tire o `api/.env` e o `api/certificado/ca.pem` dele da pasta (os valores ficam no Render e
+   o certificado em `banco/clientes/`). Para voltar a mexer na homologação, devolva os arquivos dela.
+
 ## Banco (`configurar_banco.bat`)
 Rodar só no computador do gestor/TI, **sempre que chegar uma migração nova** em `banco/migracoes/`. Ele pede a
 Service URI do Aiven (usuário `avnadmin`; não fica gravada) e aplica só as migrações que faltam, cada uma numa
@@ -125,6 +173,7 @@ transação (registradas em `crm.migracoes`). Código: `banco/configurar.py`; te
 - `--nova-senha-site`: troca a senha do papel `crm_web` e grava em `api/.env`. **O site fica fora do banco até o
   novo `DATABASE_URL` ser colado no Render** (Environment).
 - `--salvar-demo`: guarda os dados atuais como a foto que cada visitante da demonstração encontra.
+- `--demonstracao sim|nao`: liga (homologação) ou desliga (cliente) a demonstração para visitantes.
 - `--nova-senha-servico`: troca a senha do `crm_servico` (sincronização com o ERP) e mostra o acesso na tela.
 - Papéis: `crm_web` = a API do site; `crm_app` = só guarda as permissões das funções (o `crm_web` herda dele) e
   não entra no banco; `crm_servico` = sincronização com o ERP.
