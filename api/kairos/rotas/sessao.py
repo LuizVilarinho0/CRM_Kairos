@@ -27,7 +27,8 @@ from pydantic import BaseModel, Field
 from .. import mfa
 from ..banco import ErroCRM, SessaoExpirada, chamar, erro_http
 from ..config import CFG
-from ..seguranca import (LIMITE_CODIGO_IP, LIMITE_LOGIN_IP, LIMITE_LOGIN_USUARIO, ip_cliente, opcoes_cookie)
+from ..seguranca import (LIMITE_CODIGO_IP, LIMITE_LOGIN_IP, LIMITE_LOGIN_USUARIO, METODOS_ESCRITA, ROTA_ANEXO,
+                         ROTA_CHAT_ARQUIVO, Limite, ip_cliente, opcoes_cookie)
 
 log = logging.getLogger("kairos.sessao")
 rotas = APIRouter(prefix="/api/sessao", tags=["sessão"])
@@ -143,7 +144,24 @@ def _eu(token: str) -> dict:
 def usuario_logado(req: Request, token: str = Depends(token_da_sessao)) -> dict:
     u = _cache_eu.obter(token) or _eu(token)
     req.state.token = token
+    if u.get("visitante"):
+        _conferir_visitante(req, u)
     return u
+
+
+# Visitante da demonstração (migração 047). O banco já recusa arquivos, integrações etc. (gatilhos); aqui o pedido
+# para ANTES de o arquivo subir para o R2, e as gravações têm um teto por minuto.
+LIMITE_VISITANTE_ESCRITA = Limite(40, 60)
+
+
+def _conferir_visitante(req: Request, u: dict):
+    caminho, metodo = req.url.path, req.method
+    if metodo in METODOS_ESCRITA:
+        if (ROTA_ANEXO.match(caminho) or ROTA_CHAT_ARQUIVO.match(caminho) or caminho.endswith("/foto")
+                or caminho.startswith(("/api/admin", "/api/integracao", "/api/claude", "/api/spc"))):
+            raise HTTPException(403, "Na demonstração este recurso fica desligado.")
+        if not LIMITE_VISITANTE_ESCRITA.permitir(str(u.get("id"))):
+            raise HTTPException(429, "Calma! Muitas alterações seguidas. Espere um minuto.")
 
 
 def exigir_tela(tela: str):
@@ -314,10 +332,36 @@ def horario(token: str = Depends(token_da_sessao)):
         return {"encerra_em": None}
 
 
+LIMITE_DEMO_IP = Limite(6, 60 * 60)   # cliques em "Experimentar" por IP/hora (o banco ainda deixa 1 visita/hora)
+
+
+@rotas.post("/demo")
+def demo(req: Request, resp: Response):
+    """Visita de 10 min à demonstração: o banco cria o visitante, zera os dados e abre a sessão (migração 047)."""
+    ip = ip_cliente(req)
+    if not LIMITE_DEMO_IP.permitir(ip):
+        raise HTTPException(429, "Muitas tentativas. Tente de novo mais tarde.")
+    try:
+        r = chamar("demo_entrar", None, i=("TEXT", ip), o=("TEXT", req.headers.get("user-agent", "")[:60]))
+    except ErroCRM as e:
+        log.error("demonstração: %s", e)
+        raise HTTPException(503, "A demonstração não está disponível agora.") from None
+    if not r.get("ok"):
+        return JSONResponse({"detail": r.get("mensagem"), "motivo": r.get("motivo"), "livre_em": r.get("livre_em")},
+                            status_code=409)
+    _apagar(resp, CFG.cookie_desafio)
+    _gravar_sessao(resp, r["token"])
+    return {"etapa": "pronto", "usuario": chamar("eu", r["token"])}
+
+
 @rotas.post("/sair")
 def sair(req: Request, resp: Response):
     token = req.cookies.get(CFG.cookie_sessao)
     if token:
+        try:
+            chamar("demo_encerrar", token)   # visitante: libera a vaga na hora
+        except Exception:  # noqa: BLE001  (banco antigo sem a 047, sessão já vencida...)
+            pass
         _encerrar(token)
     desafios.remover(req.cookies.get(CFG.cookie_desafio))
     _apagar_cookies(resp)

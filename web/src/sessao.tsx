@@ -15,6 +15,8 @@ const CONFERIR_HORARIO_MS = 60 * 1000
 export const MSG_FIM_HORARIO =
   'Seu horário de acesso terminou e você saiu do Kairos. Se precisar ficar mais tempo, fale com o administrador.'
 
+export const MSG_FIM_DEMO = 'Seu tempo na demonstração acabou. Obrigado pela visita!'
+
 /** Fim da sessão no relógio DESTE computador (já corrigido se ele estiver adiantado/atrasado). */
 export interface FimSessao { em: number; avisoMinutos: number }
 
@@ -82,6 +84,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   // horário de acesso
   const uid = usuario?.id
+  const visitante = !!usuario?.visitante
   useEffect(() => {
     if (uid === undefined) { setFimSessao(null); return }
     const conferir = () => api.get<Horario>('/sessao/horario').then((h) => {
@@ -93,16 +96,16 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
         ? antes : { em, avisoMinutos }))
     }).catch(() => undefined)   // 401 (passou do horário) já volta para o login pelo evento
     conferir()
-    const t = window.setInterval(conferir, CONFERIR_HORARIO_MS)
+    const t = window.setInterval(conferir, visitante ? 20_000 : CONFERIR_HORARIO_MS)
     return () => window.clearInterval(t)
-  }, [uid])
+  }, [uid, visitante])
   useEffect(() => {
-    if (!fimSessao) return
+    if (!fimSessao || uid === undefined) return   // já saiu (o servidor encerrou): não sobrescreve o aviso
     const ms = fimSessao.em - Date.now()
     if (ms > 2 ** 31 - 1) return   // limite do setTimeout (~24 dias); a conferência de cada minuto agenda depois
-    const t = window.setTimeout(() => sair(MSG_FIM_HORARIO), Math.max(0, ms))
+    const t = window.setTimeout(() => sair(visitante ? MSG_FIM_DEMO : MSG_FIM_HORARIO), Math.max(0, ms))
     return () => window.clearTimeout(t)
-  }, [fimSessao, sair])
+  }, [fimSessao, sair, visitante, uid])
 
   // inatividade
   useEffect(() => {

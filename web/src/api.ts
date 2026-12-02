@@ -6,9 +6,11 @@ import type { Lead } from './leads'
 
 export class ErroApi extends Error {
   status: number
-  constructor(status: number, mensagem: string) {
+  dados: unknown
+  constructor(status: number, mensagem: string, dados: unknown = null) {
     super(mensagem)
     this.status = status
+    this.dados = dados
   }
 }
 
@@ -44,7 +46,7 @@ async function pedir<T>(metodo: string, caminho: string, corpo?: unknown, arquiv
     if (resp.status === 401 && !caminho.startsWith('/sessao/entrar') && !caminho.startsWith('/sessao/codigo')) {
       eventos.dispatchEvent(new CustomEvent('sessao-expirada', { detail: texto }))
     }
-    throw new ErroApi(resp.status, texto)
+    throw new ErroApi(resp.status, texto, dados)
   }
   return dados as T
 }
@@ -93,6 +95,8 @@ export interface Usuario {
   foto?: string | null
   trocar_senha?: boolean
   admin?: boolean
+  /** visitante da demonstração (10 min, migração 047) */
+  visitante?: boolean
 }
 
 export interface Etiqueta { texto: string; tom: 'cinza' | 'azul' | 'laranja' | 'roxo' | 'vermelho' | 'verde' }

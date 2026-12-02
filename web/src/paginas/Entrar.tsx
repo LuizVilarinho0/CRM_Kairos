@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, Smartphone } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, PlayCircle, ShieldCheck, Smartphone } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { api, ErroApi, type RespostaEntrar, type Usuario } from '../api'
 import { CodigoOTP } from '../componentes/CodigoOTP'
@@ -64,6 +64,24 @@ export function Entrar() {
           })} />
         )}
 
+        {etapa.tipo === 'senha' && (
+          <div className="entrada-demo">
+            <button type="button" className="botao botao-vidro" disabled={ocupado}
+              onClick={() => executar(async () => {
+                setSucesso('')
+                try {
+                  const r = await api.post<{ usuario: Usuario }>('/sessao/demo')
+                  entrou(r.usuario)
+                } catch (e) {
+                  throw e instanceof ErroApi && e.status === 409 ? new ErroApi(409, mensagemDemo(e)) : e
+                }
+              })}>
+              <PlayCircle size={18} /> Experimentar a demonstração
+            </button>
+            <p className="mini">Sem cadastro: 10 minutos com dados fictícios, uma pessoa por vez.</p>
+          </div>
+        )}
+
         {(etapa.tipo === 'codigo' || etapa.tipo === 'cadastrar') && (
           <FormCodigo
             etapa={etapa}
@@ -105,6 +123,13 @@ export function Entrar() {
       </section>
     </main>
   )
+}
+
+/** "Ocupada" ou "já usou": diz em quanto tempo libera. */
+function mensagemDemo(e: ErroApi) {
+  const d = (e.dados ?? {}) as { livre_em?: string | null }
+  const min = d.livre_em ? Math.max(1, Math.ceil((Date.parse(d.livre_em) - Date.now()) / 60_000)) : null
+  return min ? `${e.message} Tente de novo em ${min} ${min === 1 ? 'minuto' : 'minutos'}.` : e.message
 }
 
 function FormSenha({ ocupado, onEnviar, onEsqueci }: {

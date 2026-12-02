@@ -382,6 +382,9 @@ class Demo:
         self.sql("UPDATE crm.sessoes SET encerrada_em = now() WHERE maquina = 'popular_demo' AND encerrada_em IS NULL")
         self.sql("INSERT INTO crm.parametros VALUES ('demo_populado', :d) ON CONFLICT (chave) DO UPDATE SET valor = :d",
                  d=HOJE.strftime("%Y%m%d"))
+        # foto para os visitantes (migração 047): cada um começa com estes dados
+        if self.sql("SELECT to_regprocedure('crm._demo_foto_salvar()') IS NOT NULL")[0][0]:
+            self.sql("SELECT crm._demo_foto_salvar()")
 
 
 def sincronizador_cnpj(i: int) -> str:

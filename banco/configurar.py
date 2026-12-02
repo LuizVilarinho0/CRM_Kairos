@@ -253,6 +253,8 @@ def main(argv=None):
     ap.add_argument("--redefinir-admin", action="store_true", help="define uma senha nova para o admin")
     ap.add_argument("--nova-senha-site", action="store_true", help="troca a senha do crm_web (api/.env e Render)")
     ap.add_argument("--nova-senha-servico", action="store_true", help="troca a senha do crm_servico (ERP)")
+    ap.add_argument("--salvar-demo", action="store_true",
+                    help="guarda os dados atuais como a foto da demonstração (o que cada visitante encontra)")
     a = ap.parse_args(argv)
     try:
         url = pedir_url_admin()
@@ -264,6 +266,9 @@ def main(argv=None):
         garantir_papeis(conn, url, a.nova_senha_site, a.nova_senha_servico)
         aplicar_migracoes(conn)
         garantir_admin(conn, a.redefinir_admin)
+        if a.salvar_demo:
+            n = conn.run("SELECT crm.demo_salvar_foto()")[0][0]
+            print(f"• Foto da demonstração salva ({n} tabelas): os próximos visitantes começam com os dados de agora.")
     except pg.DatabaseError as e:
         sys.exit(f"\n[ERRO] {mensagem(e)}")
     finally:

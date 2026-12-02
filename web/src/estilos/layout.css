@@ -125,3 +125,23 @@ html:has(.modal-fundo) { overflow: hidden; }   /* com uma janela aberta, a pági
 .aviso-recuperacao ul { margin: 2px 0 0; padding-left: 18px; color: var(--texto-2); font-size: 14px; }
 .aviso-recuperacao .botao { flex: none; }
 @media (max-width: 600px) { .aviso-recuperacao { flex-wrap: wrap; } .aviso-recuperacao .botao { width: 100%; justify-content: center; } }
+
+/* Cronômetro do visitante da demonstração (componentes/CronometroDemo) */
+.cronometro-demo {
+  position: fixed; top: 12px; right: 16px; z-index: 60; display: flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px; pointer-events: none; user-select: none;
+  background: color-mix(in srgb, var(--dica-fundo) 62%, transparent); color: var(--dica-texto);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; opacity: 0.85;
+}
+.cronometro-demo b { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.cronometro-demo svg { color: #d9a23f; flex: none; }
+.cronometro-demo.cronometro-fim { background: color-mix(in srgb, var(--vermelho) 78%, transparent); opacity: 0.95; }
+.cronometro-demo.cronometro-fim svg { color: #fff; }
+@media (max-width: 640px) {
+  .cronometro-demo { top: 8px; right: 8px; padding: 5px 10px; }
+  .cronometro-demo .cronometro-rotulo { display: none; }
+}
+
+/* "Experimentar a demonstração" na tela de entrada */
+.entrada-demo { display: grid; gap: 8px; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--linha); }
+.entrada-demo .mini { text-align: center; }

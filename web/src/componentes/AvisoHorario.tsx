@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSessao } from '../sessao'
+import { CronometroDemo } from './CronometroDemo'
 
 const hora = (ms: number) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
@@ -9,7 +10,7 @@ const hora = (ms: number) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2
  * faixa no topo com a contagem. Se o admin liberar mais tempo, a faixa some na próxima conferência (1 min).
  */
 export function AvisoHorario() {
-  const { fimSessao } = useSessao()
+  const { fimSessao, usuario } = useSessao()
   const [agora, setAgora] = useState(Date.now())
   const [visto, setVisto] = useState<number | null>(null)   // fim já avisado (não reabre a janela)
 
@@ -20,6 +21,7 @@ export function AvisoHorario() {
     return () => window.clearInterval(t)
   }, [fimSessao])
 
+  if (usuario?.visitante) return <CronometroDemo />
   if (!fimSessao) return null
   const restanteMs = fimSessao.em - agora
   if (restanteMs > fimSessao.avisoMinutos * 60_000 || restanteMs <= 0) return null

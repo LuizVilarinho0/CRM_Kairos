@@ -100,10 +100,22 @@ Senha de todos: **`Instante-Dourado-26`** (troque depois de apresentar, se o sit
 cada um cadastra o app autenticador (verificação em 2 etapas, obrigatória). Os usuários da demonstração estão
 liberados para entrar a qualquer hora; o horário de expediente (seg–sex, 8h–18h) vale para quem for criado depois.
 
-**Site aberto para visitantes:** o perfil **Demonstração** (migração 046) entra só com usuário e senha, sem a
-verificação em 2 etapas, a qualquer dia e hora, e não deixa trocar a senha. Vê a empresa toda (telas de gestor, menos
-a Consulta SPC). Crie um usuário (ex.: `visitante`) nesse perfil em *Usuários* e divulgue o login e a senha. Para
-fechar a demonstração, mova ou desative esse usuário.
+**Site aberto para visitantes (migrações 046 e 047):** na tela de entrada, **Experimentar a demonstração** cria um
+visitante descartável e entra direto, sem senha nem verificação em 2 etapas:
+- **10 minutos** por visita, com um cronômetro no canto da tela. Quem encerra é o banco: passou do horário, nenhuma
+  função aceita mais a sessão, mesmo que alguém mexa no relógio ou no site.
+- **Uma pessoa por vez.** Quem chega com a vaga ocupada vê em quanto tempo ela libera. Sair libera na hora.
+- **1 visita por hora por IP**, e no máximo 30 visitas por hora no total (`demo_visitas_hora`).
+- **CRM zerado para cada visitante.** Antes de cada visita, os dados de negócio voltam à "foto" da demonstração
+  (schema `crm_foto`), e os visitantes anteriores são apagados. Acesso, auditoria, vendas do ERP e configurações
+  não entram na foto.
+- **Portas fechadas** (travas no banco, valem por qualquer caminho): o visitante não envia nem apaga arquivos, não
+  troca foto nem senha, não conecta integrações nem o Claude, não consulta o SPC, não sincroniza o ERP, não mexe em
+  acessos, perfis ou configurações e não abre a tela de Usuários. As gravações têm teto de 40 por minuto.
+
+Mudou os dados da demonstração e quer que os visitantes vejam assim? `configurar_banco.bat --salvar-demo`.
+Senão, o próximo visitante desfaz a mudança. O perfil **Demonstração** também serve para usuários criados à mão
+(sem 2 etapas e sem horário, mas sem o limite de 10 minutos).
 
 ## Banco (`configurar_banco.bat`)
 Rodar só no computador do gestor/TI, **sempre que chegar uma migração nova** em `banco/migracoes/`. Ele pede a
@@ -112,6 +124,7 @@ transação (registradas em `crm.migracoes`). Código: `banco/configurar.py`; te
 - `--redefinir-admin`: esqueceu a senha do `admin`.
 - `--nova-senha-site`: troca a senha do papel `crm_web` e grava em `api/.env`. **O site fica fora do banco até o
   novo `DATABASE_URL` ser colado no Render** (Environment).
+- `--salvar-demo`: guarda os dados atuais como a foto que cada visitante da demonstração encontra.
 - `--nova-senha-servico`: troca a senha do `crm_servico` (sincronização com o ERP) e mostra o acesso na tela.
 - Papéis: `crm_web` = a API do site; `crm_app` = só guarda as permissões das funções (o `crm_web` herda dele) e
   não entra no banco; `crm_servico` = sincronização com o ERP.
