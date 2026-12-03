@@ -230,7 +230,8 @@ def _chave(chave: str | None, escopo: str | None = "leads") -> dict:
     if not k:
         raise SessaoExpirada("Chave de acesso inválida ou cancelada.")
     if escopo and escopo not in k["escopos"]:
-        o_que = "consultar os leads" if escopo == "consulta" else "enviar leads"
+        o_que = {"consulta": "consultar os leads", "whatsapp": "trocar contatos com o WhatsApp (kairos AWH)"}.get(
+            escopo, "enviar leads")
         raise SemPermissao(f"Esta chave não tem permissão para {o_que}. O administrador libera em Usuários e "
                            "acessos > Integrações.")
     k["usos"] += 1
@@ -242,7 +243,7 @@ def _escopos(lista) -> list[str]:
     v = sorted(set(lista or []))
     if not v:
         raise ErroCRM("Escolha pelo menos uma permissão para a chave.")
-    if not set(v) <= {"leads", "consulta"}:
+    if not set(v) <= {"leads", "consulta", "whatsapp"}:
         raise ErroCRM("Permissão inválida.")
     return v
 
@@ -490,6 +491,64 @@ def acoes(funcao, token, v):
     raise AssertionError(funcao)
 
 
+# ---------------------------------------------------------------- kairos AWH (migração 050)
+PESSOAS_WA = {   # pessoas de contato: as marcadas com WhatsApp entram no público das campanhas
+    6: {"nome": "Bruna", "tipo": "cliente", "telefone": "(81) 99999-1111", "whatsapp": True, "empresa": "Ativa Ltda",
+        "vendedor": "BEATRIZ MOURA", "status": "Novo", "situacao": "ativo", "sair_em": None},
+    7: {"nome": "Caio", "tipo": "lead", "telefone": "+55 19 98888-2222", "whatsapp": True, "empresa": "Durano",
+        "vendedor": None, "status": "Em contato", "situacao": None, "sair_em": None},
+    8: {"nome": "Dora", "tipo": "cliente", "telefone": "(81) 3333-4444", "whatsapp": False, "empresa": "Ativa Ltda",
+        "vendedor": "BEATRIZ MOURA", "status": "Novo", "situacao": "ativo", "sair_em": None},
+    9: {"nome": "Edu", "tipo": "cliente", "telefone": "999", "whatsapp": True, "empresa": "Ativa Ltda",
+        "vendedor": "BEATRIZ MOURA", "status": "Novo", "situacao": "inativo", "sair_em": None},
+}
+EVENTOS_WA: set = set()          # (chave, id do evento): reenviar não duplica
+FICHA_WA: list[dict] = []        # o que foi para a ficha (crm.interacoes / crm.lead_contatos)
+
+
+def whatsapp_contatos(chave: str, f: dict) -> dict:
+    _chave(chave, "whatsapp")
+    itens = []
+    for pid, x in PESSOAS_WA.items():
+        fone = lead_fone(x["telefone"])
+        if not x["whatsapp"] or x["sair_em"] or not fone:
+            continue
+        if f.get("origem", "todos") != "todos" and x["tipo"] != f["origem"][:-1]:
+            continue
+        if f.get("situacao", "todas") != "todas" and x["situacao"] != f["situacao"][:-1]:
+            continue
+        itens.append({"ref": f"pessoa:{pid}", "nome": x["nome"], "cargo": None, "telefone": fone, "tipo": x["tipo"],
+                      "empresa": x["empresa"], "cidade": None, "status": x["status"], "vendedor": x["vendedor"],
+                      "situacao": x["situacao"]})
+    lim, pag = f.get("limite", 2000), f.get("pagina", 1)
+    return {"total": len(itens), "pagina": pag, "limite": lim, "tem_mais": pag * lim < len(itens),
+            "itens": itens[(pag - 1) * lim: pag * lim],
+            "opcoes": {"vendedores": sorted({x["vendedor"] for x in PESSOAS_WA.values() if x["vendedor"]}),
+                       "status": sorted({x["status"] for x in PESSOAS_WA.values()})}}
+
+
+def whatsapp_registrar(chave: str, d: dict) -> dict:
+    k = _chave(chave, "whatsapp")
+    r = {"registrados": 0, "repetidos": 0, "ignorados": []}
+    for e in d["eventos"]:
+        if (k["id"], e["id"]) in EVENTOS_WA:
+            r["repetidos"] += 1
+            continue
+        EVENTOS_WA.add((k["id"], e["id"]))
+        x = PESSOAS_WA.get(int(e["ref"].split(":")[1]))
+        if not x:
+            r["ignorados"].append({"id": e["id"], "motivo": "pessoa não encontrada"})
+            continue
+        sair = e["tipo"] == "descadastro"
+        if sair:
+            x["sair_em"] = e["em"] or datetime.now(timezone.utc).isoformat()   # sem data: agora
+        FICHA_WA.append({"pessoa": x["nome"], "canal": "WhatsApp", "autor": k["nome"],
+                         "resultado": "Pediu para não receber" if sair else "Mensagem enviada",
+                         "obs": f'{x["nome"]} · Campanha "{e.get("campanha") or "sem nome"}" · pelo kairos AWH'})
+        r["registrados"] += 1
+    return r
+
+
 def chamar(funcao, token=None, **p):
     v = {k: val for k, (_t, val) in p.items()}
     if funcao in ("spc_ultima_lead", "spc_consultar_lead"):   # consulta SPC na ficha do lead (migração 029)
@@ -536,7 +595,7 @@ def chamar(funcao, token=None, **p):
         return acoes(funcao, token, v)
     if funcao not in ("integracao_conferir", "leads_receber", "leads_consultar", "leads_listar",
                       "integracao_chaves_listar", "integracao_chave_criar", "integracao_chave_escopos",
-                      "integracao_chave_revogar"):
+                      "integracao_chave_revogar", "whatsapp_contatos", "whatsapp_registrar"):
         return bad.chamar(funcao, token, **p)
     bf.CHAMADAS.append(funcao)
     if funcao == "integracao_conferir":
@@ -546,6 +605,10 @@ def chamar(funcao, token=None, **p):
         return receber(v["k"], json.loads(v["d"]))
     if funcao == "leads_consultar":
         return consultar(v["k"], json.loads(v["f"]))
+    if funcao == "whatsapp_contatos":
+        return whatsapp_contatos(v["k"], json.loads(v["f"]))
+    if funcao == "whatsapp_registrar":
+        return whatsapp_registrar(v["k"], json.loads(v["d"]))
     if funcao == "leads_listar":
         return listar(token, v["s"], v.get("b"))
     g = _admin(token)

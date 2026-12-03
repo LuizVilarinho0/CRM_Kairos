@@ -260,6 +260,22 @@ no menu da conta ("Minha foto").
   depois; sem fuso = horário de Brasília), `limite` (até 500) e `pagina`. O que mudou por último vem primeiro;
   `tem_mais` diz se há outra página. Do cliente do ERP vão só a situação e o vendedor (nada de vendas). Chave
   certa sem a permissão: 403 com o motivo (não conta como tentativa errada).
+- **WhatsApp pelo kairos AWH:** `050_integracao_whatsapp.sql` (rode `configurar_banco.bat`). A chave precisa da
+  permissão **WhatsApp (kairos AWH)**; no AWH, em **Contatos › Kairos CRM**, cola-se o endereço do CRM e a chave.
+
+  ```
+  GET  https://<endereço do CRM>/api/integracao/whatsapp/contatos?origem=todos&situacao=todas&limite=2000&pagina=1
+  POST https://<endereço do CRM>/api/integracao/whatsapp/eventos
+       {"eventos": [{"id": "awh-1-h42", "ref": "pessoa:6", "tipo": "enviado", "em": "2026-12-02T10:00", "campanha": "..."}]}
+  ```
+
+  O primeiro devolve as pessoas de contato marcadas com WhatsApp (clientes e leads não descartados, telefone com
+  DDD, sem quem pediu para sair), com `ref`, empresa, cargo, cidade, vendedor e situação. Filtros: `origem`
+  (`todos`, `clientes`, `leads`), `situacao` (`todas`, `ativos`, `inativos`), `vendedor`, `status`, `busca`,
+  `limite` (até 5000) e `pagina`. O segundo grava cada envio (`enviado`) e cada pedido de SAIR (`descadastro`) como
+  contato "WhatsApp" na ficha do cliente ou do lead, com o nome da chave como autor; o SAIR também tira a pessoa do
+  público (`whatsapp_sair_em`). Até 500 eventos por pedido; o mesmo `id` mandado de novo não duplica.
+  Testes: `api/testes/teste_whatsapp.py`.
 - **Envios Full retirado:** `banco/migracoes/020_remover_envios_full.sql` (rode `configurar_banco.bat`) apaga a tela, as funções e as tabelas que a 019 tinha criado.
 - **"Esqueceu a senha?":** `banco/migracoes/018_esqueci_senha.sql`. O `configurar_banco.bat` cria o papel
   `crm_web` e grava o `DATABASE_URL` dele em `api/.env` (no Render, copie esse valor para Environment).

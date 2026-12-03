@@ -17,6 +17,8 @@ const PERMISSOES = [
   { escopo: 'leads', nome: 'Enviar leads', tag: 'Envia', detalhe: 'manda as empresas pesquisadas para a aba Oportunidades' },
   { escopo: 'consulta', nome: 'Consultar leads', tag: 'Consulta',
     detalhe: 'lê os leads da aba Oportunidades e o andamento de cada um (status, contatos, descarte). Só leitura' },
+  { escopo: 'whatsapp', nome: 'WhatsApp (kairos AWH)', tag: 'WhatsApp',
+    detalhe: 'lê as pessoas de contato marcadas com WhatsApp e registra na ficha cada mensagem enviada e quem pediu para sair' },
 ]
 
 /** Aba "Integrações" de Usuários e acessos: chaves para outros sistemas (OpenBot) enviarem e consultarem leads. */
@@ -192,6 +194,11 @@ function ChaveGerada({ k, onFechar }: { k: NovaChave; onFechar: () => void }) {
               <code>status</code>, <code>cnpj</code>, <code>rodada</code>, <code>busca</code>,{' '}
               <code>desde</code> (só o que mudou depois, ex.: <code>2026-11-13T08:00</code>), <code>limite</code> (até 500)
               {' '}e <code>pagina</code>. Ex.: <code>GET {endereco}?situacao=descartados&limite=50</code></li>
+          )}
+          {k.escopos.includes('whatsapp') && (
+            <li><b>kairos AWH:</b> no painel do AWH, em <b>Contatos › Kairos CRM</b>, cole o endereço{' '}
+              <code>{window.location.origin}</code> e esta chave. O AWH importa as pessoas marcadas com WhatsApp e
+              devolve cada mensagem enviada e cada pedido de SAIR para a ficha.</li>
           )}
           <li>Para testar a chave: <code>GET {window.location.origin}/api/integracao/ping</code>.</li>
         </ul>
