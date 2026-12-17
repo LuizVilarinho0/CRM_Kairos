@@ -220,11 +220,18 @@ a.linha-cliente:hover, div.linha-cliente:hover { transform: none; background: va
 /* Oportunidades: abas à esquerda e a busca à direita, na mesma linha */
 .topo-oportunidades { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .topo-oportunidades .segmentado { margin-bottom: 0; }
-.topo-oportunidades .busca { flex: 0 1 340px; }
-@media (max-width: 760px) { .topo-oportunidades .busca { flex: 1 1 100%; } }
+.topo-oportunidades .barra-filtros { flex: 1 1 420px; max-width: 620px; margin-bottom: 0; }
+@media (max-width: 760px) { .topo-oportunidades .barra-filtros { flex: 1 1 100%; max-width: none; } }
 
 /* ---------------------------------------------------------------- janelas, avisos e entrada */
 .modal-fundo { background: rgb(10 11 13 / 0.5); animation: surgir 200ms both; }
+/* o que está atrás de uma janela (e das folhas Mais e Filtros) fica desfocado; com "reduzir transparência"
+   no aparelho, ou alto contraste, só escurece */
+.modal-fundo, .mais-fundo { -webkit-backdrop-filter: blur(6px) saturate(120%); backdrop-filter: blur(6px) saturate(120%); }
+@media (prefers-reduced-transparency: reduce) {
+  .modal-fundo, .mais-fundo { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(10 11 13 / 0.62); }
+}
+:root[data-contraste="alto"] :is(.modal-fundo, .mais-fundo) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(10 11 13 / 0.62); }
 .modal {
   border-radius: var(--r-janela); padding: 24px; border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta);
   animation: modal-entra 200ms var(--mola) backwards;
@@ -254,3 +261,69 @@ a.linha-cliente:hover, div.linha-cliente:hover { transform: none; background: va
 :root[data-densidade="compacta"] .linha-cliente { padding-top: 7px; padding-bottom: 7px; }
 :root[data-densidade="compacta"] .cartao { padding: 12px 14px; }
 @media (pointer: fine) { :root[data-densidade="compacta"] .menu-item { height: 32px; } }
+
+/* ---------------------------------------------------------------- botão Filtros e a janela de Filtros (componentes/Filtros.tsx) */
+.botao-filtros { flex: none; gap: 8px; min-height: 40px; padding: 0 16px; }
+.botao-filtros.com-filtro { border-color: var(--linha-forte); }
+.botao-filtros-n {
+  display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: var(--r-pilula); background: var(--ativo-fundo); color: var(--ativo-texto);
+  font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.filtros-grupo + .filtros-grupo { margin-top: 6px; }
+.filtros-grupo h3 { margin: 14px 2px 8px; color: var(--texto-3); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.filtros-folha .pilulas { flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; overflow: visible; }
+.filtros-folha .pilula { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.filtros-folha .pilula .num { margin-left: 6px; }
+.filtros-folha .campo { margin-top: 14px; }
+/* linha de cima das listas: busca ocupando o espaço e o botão Filtros ao lado */
+.barra-filtros { flex-wrap: nowrap; }
+.barra-filtros { min-width: 0; }
+.barra-filtros > .busca { flex: 1 1 auto; min-width: 0; min-height: 40px; }
+.barra-filtros > .busca input { min-width: 0; width: 100%; }
+.barra-filtros > .ordenar, .barra-filtros > select { flex: none; }
+
+/* ---------------------------------------------------------------- paginação (componentes/Paginacao.tsx) */
+.paginacao { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin: 14px 2px 4px; }
+.paginacao-resumo { color: var(--texto-3); font-size: 13.5px; }
+.paginacao-controles { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.paginacao-por { display: flex; align-items: center; gap: 10px; color: var(--texto-3); font-size: 13.5px; }
+.paginacao-por select { width: auto; min-width: 72px; min-height: 38px; padding-right: 28px; border-radius: var(--r-l); }
+.paginacao .botao { min-height: 38px; }
+.paginacao-pagina { min-width: 64px; color: var(--texto-2); font-size: 13.5px; text-align: center; }
+@media (max-width: 560px) {
+  .paginacao { justify-content: center; }
+  .paginacao-resumo { width: 100%; text-align: center; }
+  .paginacao-por > span { display: none; }
+  /* no celular só as setas: os quatro controles cabem numa linha */
+  .paginacao-controles { flex-wrap: nowrap; }
+  .paginacao-rotulo { display: none; }
+  .paginacao .botao { width: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+  .paginacao-por select { min-height: 44px; }
+}
+
+/* ---------------------------------------------------------------- botão de fechar das janelas: círculo claro com o X no meio */
+.botao-icone[aria-label="Fechar"], .botao-fechar {
+  width: 36px; height: 36px; min-height: 36px; padding: 0; flex: none; align-self: flex-start;
+  display: inline-grid; place-items: center; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--texto) 7%, transparent); color: var(--acento);
+}
+.botao-icone[aria-label="Fechar"] svg, .botao-fechar svg { width: 18px; height: 18px; }
+@media (hover: hover) { .botao-icone[aria-label="Fechar"]:hover:not(:disabled), .botao-fechar:hover:not(:disabled) { background: color-mix(in srgb, var(--texto) 12%, transparent); color: var(--acento-forte); } }
+
+/* ---------------------------------------------------------------- barras de controles (seletor de vendedor, mês, busca, exportar…):
+   tudo na mesma linha com a mesma altura, como os botões Filtros e a busca */
+:is(.filtros, .barra-filtros) > :is(.botao, .entrada, .seletor-mes, .ordenar, .busca, .segmentado) { min-height: 40px; }
+:is(.filtros, .barra-filtros) > .seletor-mes { display: inline-flex; align-items: center; }
+:is(.filtros, .barra-filtros) > .segmentado { display: inline-flex; align-items: stretch; }
+:is(.filtros, .barra-filtros) > .segmentado button { min-height: 34px; }
+
+/* ---------------------------------------------------------------- rodapé das janelas: Cancelar e o botão principal, pílulas da mesma altura */
+.modal-botoes { align-items: center; }
+.modal-botoes .botao { min-height: 40px; padding: 0 18px; border-radius: var(--r-pilula); }
+.modal-cabecalho { align-items: flex-start; }
+@media (max-width: 560px) {
+  /* no celular os dois dividem a largura, como no Filtros */
+  .modal-botoes:has(> .botao + .botao) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .modal-botoes .botao { min-height: 44px; justify-content: center; }
+}

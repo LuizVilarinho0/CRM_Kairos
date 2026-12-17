@@ -10,6 +10,8 @@ import { Segmentado } from '../componentes/Segmentado'
 import { dataCurta, moeda } from '../formato'
 import type { Indicacao } from '../leads'
 import { useSessao } from '../sessao'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 
 const RAMOS = [
   { chave: 'industrias', nome: 'Todas' }, { chave: 'plastico', nome: 'Plástica' },
@@ -113,6 +115,10 @@ export function Oportunidades() {
 
   const n = (k: string) => (dados && !descartados ? dados.contagem[k] ?? 0 : '')
   const comLeads = !!dados?.leads || descartados
+  const { ancora, ...pag } = usePaginaLocal(dados?.itens ?? [], [aba, ramo, situacao, periodo, busca])
+  const situacaoPadrao = gestor ? 'todas' : 'livres'
+  const ligados = (aba === 'industrias' && ramo !== 'industrias' ? 1 : 0) + (aba === 'geral' && periodo !== 'todas' ? 1 : 0)
+    + (situacao !== situacaoPadrao ? 1 : 0)
   return (
     <div className="aparecer">
       <div className="pagina-cabecalho">
@@ -130,53 +136,27 @@ export function Oportunidades() {
         <Segmentado ativo={aba} rotulo="Tipo de cliente"
           abas={[{ chave: 'geral', nome: 'Geral', n: n('todas') }, { chave: 'industrias', nome: 'Indústrias', n: n('industrias') }]}
           onEscolher={(k) => mudar({ aba: k === 'geral' ? '' : k, periodo: '', situacao: descartados ? '' : situacao })} />
-        <label className="busca vidro">
-          <Search size={17} />
-          <input type="search" placeholder="Nome, cidade, CNPJ, telefone, ramo…" value={texto} maxLength={80}
-            onChange={(e) => digitar(e.target.value)} aria-label="Buscar oportunidade" />
-        </label>
-      </div>
-
-      <div className="filtros-oportunidade">
-        {aba === 'industrias' && (
-          <div className="linha-filtro">
-            <span className="rotulo">Ramo</span>
-            <div className="pilulas">
-              {RAMOS.map((r) => (
-                <button key={r.chave} className={`pilula ${ramo === r.chave ? 'ativa' : ''}`} aria-pressed={ramo === r.chave}
-                  onClick={() => mudar({ ramo: r.chave === 'industrias' ? '' : r.chave })}>{r.nome} <span className="num">{n(r.chave)}</span></button>
-              ))}
-            </div>
-          </div>
-        )}
-        {aba === 'geral' && (
-          <div className="linha-filtro">
-            <span className="rotulo">Última compra</span>
-            <div className="pilulas">
-              {PERIODOS.filter((o) => o.chave !== 'sem_registro' || comLeads).map((o) => (
-                <button key={o.chave} className={`pilula ${periodo === o.chave && !descartados ? 'ativa' : ''}`}
-                  aria-pressed={periodo === o.chave && !descartados} title={DICA_PERIODO[o.chave]}
-                  onClick={() => mudar({ periodo: o.chave === 'todas' ? '' : o.chave, situacao: descartados ? '' : situacao })}>
-                  {o.chave === 'sem_registro' && <Bot size={14} aria-hidden="true" />} {o.nome} <span className="num">{n(o.chave)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="linha-filtro">
-          <span className="rotulo">Situação</span>
-          <div className="pilulas">
-            {SITUACOES.map((s) => (
-              <button key={s.chave} className={`pilula ${situacao === s.chave ? 'ativa' : ''}`} aria-pressed={situacao === s.chave}
-                onClick={() => mudar({ situacao: s.chave })}>{s.nome} <span className="num">{n(s.chave)}</span></button>
-            ))}
-            {gestor && aba === 'geral' && comLeads && (
-              <button className={`pilula ${descartados ? 'ativa' : ''}`} aria-pressed={descartados}
-                title="Leads do OpenBot que o gestor descartou" onClick={() => mudar({ situacao: descartados ? '' : 'descartados' })}>
-                Descartados
-              </button>
+        <div className="barra-filtros" ref={ancora}>
+          <label className="busca vidro">
+            <Search size={17} />
+            <input type="search" placeholder="Nome, cidade, CNPJ, telefone, ramo…" value={texto} maxLength={80}
+              onChange={(e) => digitar(e.target.value)} aria-label="Buscar oportunidade" />
+          </label>
+          <BotaoFiltros ligados={ligados} aoLimpar={() => mudar({ ramo: '', periodo: '', situacao: '' })}>
+            {aba === 'industrias' && (
+              <GrupoFiltro titulo="Ramo" valor={ramo} opcoes={RAMOS.map((r) => ({ ...r, n: n(r.chave) }))}
+                aoMudar={(k) => mudar({ ramo: k === 'industrias' ? '' : k })} />
             )}
-          </div>
+            {aba === 'geral' && (
+              <GrupoFiltro titulo="Última compra" valor={descartados ? '' : periodo}
+                opcoes={PERIODOS.filter((o) => o.chave !== 'sem_registro' || comLeads).map((o) => ({ ...o, n: n(o.chave), dica: DICA_PERIODO[o.chave] }))}
+                aoMudar={(k) => mudar({ periodo: k === 'todas' ? '' : k, situacao: descartados ? '' : situacao })} />
+            )}
+            <GrupoFiltro titulo="Situação" valor={situacao}
+              opcoes={[...SITUACOES.map((x) => ({ ...x, n: n(x.chave) })),
+                ...(gestor && aba === 'geral' && comLeads ? [{ chave: 'descartados', nome: 'Descartados', dica: 'Leads do OpenBot que o gestor descartou' }] : [])]}
+              aoMudar={(k) => mudar({ situacao: k === situacaoPadrao ? '' : k })} />
+          </BotaoFiltros>
         </div>
       </div>
 
@@ -193,17 +173,18 @@ export function Oportunidades() {
           <span className="sub">{descartados ? 'Leads descartados aparecem aqui e podem ser restaurados.' : 'Tente outro filtro ou outra busca.'}</span></div>
       )}
 
-      {dados && dados.itens.length >= 300 && (
-        <p className="mini dica-lista">Mostrando os 300 primeiros: use a busca para achar outros.</p>
+      {dados && dados.itens.length >= 1000 && (
+        <p className="mini dica-lista">A lista mostra as oportunidades de maior prioridade. Use a busca para achar outras.</p>
       )}
       <ul className={`lista-clientes ${carregando ? 'atualizando' : ''}`}>
-        {dados?.itens.map((it) => it.tipo === 'lead' ? (
+        {pag.itens.map((it) => it.tipo === 'lead' ? (
           <li key={`lead-${it.id}`}><LinhaLead l={it} gestor={gestor} vendedores={vendedores} acoes={acoesLead} /></li>
         ) : (
           <li key={it.codigo}><LinhaCliente c={it} gestor={gestor} vendedores={vendedores} onContato={abrirContato}
             onLiberar={liberar} onPassar={(c, v) => setPassar({ c, vendedor: v })} /></li>
         ))}
       </ul>
+      <Paginacao {...pag} />
 
       {acoesLead.modais}
       {contato && (

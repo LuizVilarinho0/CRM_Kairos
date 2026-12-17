@@ -20,6 +20,8 @@ def _cli(codigo, nome, **x):
     return base | x
 
 
+SEM_051 = [False]   # teste: simula o banco antes da migração 051
+ULTIMAS_PEDIDOS = []   # (por página, quantos pulou) de cada consulta de Últimas vendas
 CLIENTES = {c["codigo"]: c for c in [
     _cli(555937, "BRISA FORTE COMPRESSORES LTDA", categoria="plastico", proximo_contato=date.today().isoformat(),
          status="Em negociação"),
@@ -252,7 +254,13 @@ def chamar(funcao, token=None, **p):
         elif f.isdigit():
             itens = [x for x in itens if (x["dias_sem_comprar"] or 0) > int(f)]
         cont = {"todos": len(CLIENTES), "60": 2, "90": 1, "180": 0, "365": 0, "nunca": 1, "novos": 0}
-        return {"contagem": cont, "itens": itens}
+        if SEM_051[0]:   # banco sem a migração 051: a função não aceita "d" e não devolve o total
+            if "d" in v:
+                from kairos.banco import FaltaMigracao
+                raise FaltaMigracao("O servidor ainda não foi atualizado para esta versão. Fale com o administrador.")
+            return {"contagem": cont, "itens": itens[:v["l"]]}
+        ULTIMAS_PEDIDOS.append((v["l"], v["d"]))
+        return {"contagem": cont, "total": len(itens), "itens": itens[v["d"]:v["d"] + v["l"]]}
     if funcao == "relatorio_vendas":
         bf.CHAMADAS.append(funcao)
         u = bf._u(token)

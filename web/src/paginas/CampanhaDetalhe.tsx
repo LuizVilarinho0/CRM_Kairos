@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowLeft, Ban, CalendarDays, CheckCircle2, Loader2, NotebookPen, Pencil, RefreshCw, Trophy } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ErroApi, type Ficha } from '../api'
 import { avisar } from '../componentes/Aviso'
@@ -7,6 +7,8 @@ import { EditorCampanha } from '../componentes/EditorCampanha'
 import { RegistrarContato } from '../componentes/RegistrarContato'
 import { dataCurta, moeda, pct } from '../formato'
 import { useSessao } from '../sessao'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 import { periodoTexto, SITUACAO, type CampanhaResumo } from './Campanhas'
 
 interface Detalhe extends CampanhaResumo {
@@ -105,14 +107,14 @@ export function CampanhaDetalhe() {
         <section className="cartao vidro">
           <h2>Público da campanha</h2>
           <p className="mini">{c.publico.length} cliente(s) se encaixam · {comprou} já compraram no período</p>
-          <div className="pilulas espaco">
-            {([['todos', 'Todos', c.publico.length], ['faltam', 'Ainda não compraram', c.publico.length - comprou], ['compraram', 'Já compraram', comprou]] as const)
-              .map(([k, n, q]) => (
-                <button key={k} className={`pilula ${filtro === k ? 'ativa' : ''}`} onClick={() => setFiltro(k)}>{n} <span className="num">{q}</span></button>
-              ))}
+          <div className="publico-filtros">
+            <BotaoFiltros ligados={filtro !== 'todos' ? 1 : 0} aoLimpar={() => setFiltro('todos')}>
+              <GrupoFiltro titulo="Público" valor={filtro} aoMudar={(k) => setFiltro(k as typeof filtro)}
+                opcoes={[{ chave: 'todos', nome: 'Todos', n: c.publico.length }, { chave: 'faltam', nome: 'Ainda não compraram', n: c.publico.length - comprou },
+                  { chave: 'compraram', nome: 'Já compraram', n: comprou }]} />
+            </BotaoFiltros>
           </div>
-          <ul className="publico">
-            {publico.slice(0, 300).map((x) => (
+          <PublicoPaginado itens={publico} zerarCom={[filtro]} render={(x) => (
               <li key={x.codigo} className="vidro-sutil">
                 <Link to={`/clientes/${x.codigo}`} className="celula-cliente">
                   <b>{x.nome}</b>
@@ -126,8 +128,7 @@ export function CampanhaDetalhe() {
                     <button className="botao botao-vidro" onClick={() => abrirContato(x.codigo, x.nome)}><NotebookPen size={15} /> Contato</button>
                   )}
               </li>
-            ))}
-          </ul>
+            )} />
         </section>
 
         <div className="coluna-ficha">
@@ -183,5 +184,16 @@ export function CampanhaDetalhe() {
           onFechar={() => setContato(null)} onSalvo={(m) => { setContato(null); avisar(m); carregar() }} />
       )}
     </div>
+  )
+}
+
+/** Lista do público da campanha em páginas (componente à parte: a tela tem retornos antes da lista). */
+function PublicoPaginado<T extends { codigo: number }>({ itens, zerarCom, render }: { itens: T[]; zerarCom: unknown[]; render: (x: T) => ReactNode }) {
+  const { ancora, ...pag } = usePaginaLocal(itens, zerarCom)
+  return (
+    <>
+      <div ref={ancora}><ul className="publico">{pag.itens.map(render)}</ul></div>
+      <Paginacao {...pag} />
+    </>
   )
 }

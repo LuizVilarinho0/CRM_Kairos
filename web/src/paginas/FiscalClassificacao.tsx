@@ -8,6 +8,8 @@ import {
 } from '../fiscal'
 import { useFecharComEsc } from '../ganchos'
 import { useSessao } from '../sessao'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 
 interface Lista { contagem: { todos: number; pendente: number; validado: number }; produtos: ProdutoFiscal[] }
 type Filtro = 'todos' | 'pendente' | 'validado'
@@ -39,6 +41,8 @@ export function FiscalClassificacao() {
   }, [filtro, buscaFeita])
 
   const c = lista?.contagem
+  const { ancora, ...pag } = usePaginaLocal(lista?.produtos ?? [], [filtro, buscaFeita])
+  const NOMES: Record<Filtro, string> = { pendente: 'Pendentes', validado: 'Validados', todos: 'Todos' }
   return (
     <div className="aparecer">
       <div className="pagina-cabecalho">
@@ -53,19 +57,15 @@ export function FiscalClassificacao() {
           : 'Só o fiscal altera e valida.'}
       </p>
 
-      <div className="barra-filtros">
-        <div className="pilulas" role="group" aria-label="Situação">
-          {(['pendente', 'validado', 'todos'] as Filtro[]).map((f) => (
-            <button key={f} type="button" className={`pilula ${filtro === f ? 'ativa' : ''}`} aria-pressed={filtro === f} onClick={() => setFiltro(f)}>
-              {f === 'pendente' ? 'Pendentes' : f === 'validado' ? 'Validados' : 'Todos'}
-              {c && <span>{c[f]}</span>}
-            </button>
-          ))}
-        </div>
+      <div className="barra-filtros" ref={ancora}>
         <label className="busca vidro">
           <Search size={16} />
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Código, descrição, NCM ou cClassTrib" aria-label="Buscar produto" />
         </label>
+        <BotaoFiltros ligados={filtro !== 'pendente' ? 1 : 0} aoLimpar={() => setFiltro('pendente')}>
+          <GrupoFiltro titulo="Situação" valor={filtro} aoMudar={(k) => setFiltro(k as Filtro)}
+            opcoes={(['pendente', 'validado', 'todos'] as Filtro[]).map((f) => ({ chave: f, nome: NOMES[f], n: c ? c[f] : '' }))} />
+        </BotaoFiltros>
       </div>
 
       {erro && (
@@ -79,7 +79,7 @@ export function FiscalClassificacao() {
             <table className="tabela tabela-dados tabela-clicavel">
               <thead><tr><th>Produto</th><th>NCM / NBS</th><th>CST · cClassTrib</th><th>Regime</th><th>Situação</th></tr></thead>
               <tbody>
-                {lista.produtos.map((p) => {
+                {pag.itens.map((p) => {
                   const st = STATUS_PRODUTO[p.status]
                   return (
                     <tr key={p.codigo} onClick={() => setEditando(p)} tabIndex={0}
@@ -95,9 +95,10 @@ export function FiscalClassificacao() {
               </tbody>
             </table>
           )}
-          {lista.produtos.length >= 300 && <p className="mini dica-tabela">Mostrando os 300 primeiros. Use a busca para achar os outros.</p>}
+          {lista.produtos.length >= 1000 && <p className="mini dica-tabela">A lista mostra os 1.000 primeiros. Use a busca para achar os outros.</p>}
         </section>
       )}
+      {lista && <Paginacao {...pag} />}
 
       {editando && (
         <EditarClassificacao p={editando} podeEditar={podeEditar} onFechar={() => setEditando(null)}

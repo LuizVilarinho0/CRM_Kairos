@@ -267,7 +267,8 @@
 }
 @media (max-width: 900px) and (prefers-reduced-motion: reduce) { .barra-item:active, .barra-busca:active { transform: none; } }
 
-/* ---------------------------------------------------------------- folha "Mais" (celular): sobe de baixo */
+/* ---------------------------------------------------------------- folhas (componentes/Folha.tsx): "Mais" e Filtros
+   Celular: sobe de baixo. Computador: entra pela direita e ocupa a altura toda, com o rodapé preso embaixo. */
 .mais-fundo { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; background: rgb(0 0 0 / 0.42); animation: surgir var(--rapido) ease both; }
 .mais-painel {
   max-height: min(86dvh, 720px); overflow-y: auto; overscroll-behavior: contain;
@@ -275,7 +276,32 @@
   border-radius: var(--r-janela) var(--r-janela) 0 0; background: var(--superficie-alta);
   box-shadow: 0 -12px 40px -12px rgb(0 0 0 / 0.35);
   animation: subir-painel 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  display: flex; flex-direction: column;
 }
+.folha-corpo { flex: 1 0 auto; }
+.mais-painel:has(> .folha-rodape) { padding-bottom: 0; }
+.folha-rodape {
+  position: sticky; bottom: 0; z-index: 1;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin: 18px -16px 0; padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha); background: var(--superficie-alta);
+}
+.folha-rodape .botao { min-height: 46px; font-size: 15px; }
+@media (min-width: 901px) {
+  .mais-fundo { place-items: stretch end; }
+  .mais-painel {
+    width: min(420px, 100vw); height: 100dvh; max-height: none; padding: 0 22px 22px;
+    border-radius: var(--r-janela) 0 0 var(--r-janela); box-shadow: -12px 0 40px -12px rgb(0 0 0 / 0.35);
+    animation-name: entrar-lado;
+  }
+  .mais-painel:has(> .folha-rodape) { padding-bottom: 0; }
+  .mais-painel > .folha-rodape { position: static; margin: auto -22px 0; padding: 14px 22px 18px; }
+  .mais-fundo.saindo .mais-painel { animation-name: sair-lado; }
+  .mais-pegador { display: none; }
+  .mais-cabeca { padding: 22px 0 10px; }
+}
+@keyframes entrar-lado { from { transform: translateX(100%); } }
+@keyframes sair-lado { to { transform: translateX(100%); } }
 .mais-painel:focus { outline: none; }
 .mais-fundo.saindo { pointer-events: none; animation: sumir 240ms forwards; }
 .mais-fundo.saindo .mais-painel { animation: descer-painel 240ms cubic-bezier(0.32, 0.72, 0, 1) forwards; }

@@ -102,7 +102,7 @@ def oportunidades(req: Request, categoria: Categoria = "todas", situacao: Situac
     # como linha, filtrados pela busca e pelo ramo (o ramo vem do CNAE da Receita ou do gestor)
     r, todos, com_busca = juntos(
         lambda: chamar("oportunidades", t, c=("TEXT", categoria), b=("TEXT", b), s=("TEXT", situacao),
-                       l=("INTEGER", 300), p=("TEXT", periodo)),
+                       l=("INTEGER", 1000), p=("TEXT", periodo)),
         lambda: _leads(t, "todas", None),
         lambda: _leads(t, "todas", b) if b else None,
     )
@@ -139,7 +139,8 @@ def oportunidades(req: Request, categoria: Categoria = "todas", situacao: Situac
     # quem já tem dono vai para o fim; o resto pela prioridade (o anel de cada linha)
     itens.sort(key=lambda x: (bool(x.get("contato_feito_por") or (x["tipo"] == "lead" and _com_dono(x))),
                               -x["prioridade"]))
-    return {"contagem": contagem, "itens": itens[:300], "leads": todos is not None}
+    # a tela pagina (20 por página, até 200); o banco entrega até 1.000 clientes, mais os leads
+    return {"contagem": contagem, "itens": itens[:2000], "leads": todos is not None}
 
 
 @rotas.post("/clientes/{codigo}/liberar")

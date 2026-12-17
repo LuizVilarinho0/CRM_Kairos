@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ErroApi } from '../api'
 import { dataCurta, moeda } from '../formato'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 
 interface Consulta {
   consulta_id: number; em: string; origem: 'spc' | 'simulado' | 'cache'; status: string; score: number | null; faixa: string | null
@@ -29,6 +30,7 @@ export function Spc() {
   useEffect(carregar, [carregar])
 
   const uso = r && r.limite ? Math.min((r.usadas_mes / r.limite) * 100, 100) : 0
+  const pag = usePaginaLocal(r?.consultas ?? [])
   return (
     <div className="aparecer">
       <div className="pagina-cabecalho">
@@ -54,7 +56,7 @@ export function Spc() {
               <table className="tabela tabela-dados">
                 <thead><tr><th>Data</th><th>Cliente</th><th>Documento</th><th>Resultado</th><th>Quem consultou</th><th>Origem</th><th className="dir">Custo</th></tr></thead>
                 <tbody>
-                  {r.consultas.map((c) => {
+                  {pag.itens.map((c) => {
                     const o = ORIGEM[c.origem] ?? { nome: c.origem, tom: 'cinza' }
                     return (
                       <tr key={c.consulta_id}>
@@ -78,6 +80,7 @@ export function Spc() {
                 </tbody>
               </table>
             )}
+            <Paginacao {...pag} />
             <p className="mini dica-tabela">O CPF aparece mascarado para proteger os dados pessoais (LGPD); o CNPJ aparece completo. A consulta em si é feita na ficha do cliente por quem está autorizado.</p>
           </section>
         </>

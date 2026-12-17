@@ -5,6 +5,8 @@ import { api, ErroApi } from '../api'
 import { diasTexto } from '../componentes/Pecas'
 import { dataCurta, moeda } from '../formato'
 import { useSessao } from '../sessao'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePagina } from '../componentes/Paginacao'
 
 const FILTROS = [
   { chave: 'todos', nome: 'Todos' }, { chave: '60', nome: 'Sem comprar 60+ dias' }, { chave: '90', nome: '90+ dias' },
@@ -21,6 +23,7 @@ interface Linha {
   valor_ultima_compra: number | null; valor_12m: number; compras_12m: number; valor_24m: number; status: string
 }
 const dataLonga = (iso: string | null) => (iso ? `${dataCurta(iso)}/${iso.slice(0, 4)}` : '—')
+interface Dados { contagem: Record<string, number>; total?: number; itens: Linha[] }
 
 export function UltimasVendas() {
   const { usuario } = useSessao()
@@ -31,7 +34,7 @@ export function UltimasVendas() {
   const busca = params.get('busca') || ''
   const vendedor = params.get('vendedor') || ''
   const [texto, setTexto] = useState(busca)
-  const [dados, setDados] = useState<{ contagem: Record<string, number>; itens: Linha[] } | null>(null)
+  const [dados, setDados] = useState<Dados | null>(null)
   const [vendedores, setVendedores] = useState<{ id: number; nome: string; ativo: boolean }[]>([])
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(true)
@@ -48,14 +51,15 @@ export function UltimasVendas() {
     if (vendedor) q.set('vendedor_id', vendedor)
     return q.toString()
   }
+  const { ancora, ...pag } = usePagina([filtro, ordem, busca, vendedor])
   const carregar = useCallback(() => {
     setCarregando(true)
     setErro('')
-    api.get<{ contagem: Record<string, number>; itens: Linha[] }>(`/ultimas?${consulta()}`)
+    api.get<Dados>(`/ultimas?${consulta()}&por_pagina=${pag.porPagina}&pagina=${pag.pagina}`)
       .then(setDados)
       .catch((e) => setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar.'))
       .finally(() => setCarregando(false))
-  }, [filtro, ordem, busca, vendedor])  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filtro, ordem, busca, vendedor, pag.pagina, pag.porPagina])  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(carregar, [carregar])
   useEffect(() => {
     if (gestor) api.get<typeof vendedores>('/vendedores').then(setVendedores).catch(() => setVendedores([]))
@@ -87,28 +91,18 @@ export function UltimasVendas() {
         </div>
       </div>
 
-      <div className="barra-filtros">
-        <div className="pilulas">
-          {FILTROS.map((f) => (
-            <button key={f.chave} className={`pilula ${filtro === f.chave ? 'ativa' : ''}`} aria-pressed={filtro === f.chave}
-              onClick={() => mudar('filtro', f.chave === 'todos' ? '' : f.chave)}>
-              {f.nome} <span className="num">{dados?.contagem[f.chave] ?? ''}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="barra-filtros">
+      <div className="barra-filtros" ref={ancora}>
         <label className="busca vidro">
           <Search size={17} />
           <input type="search" placeholder="Nome, código, CNPJ/CPF…" value={texto} maxLength={80}
             onChange={(e) => digitar(e.target.value)} aria-label="Buscar cliente" />
         </label>
-        <label className="ordenar vidro">
-          <span className="mini">Ordenar por</span>
-          <select value={ordem} onChange={(e) => mudar('ordem', e.target.value === 'recentes' ? '' : e.target.value)}>
-            {ORDENS.map((o) => <option key={o.chave} value={o.chave}>{o.nome}</option>)}
-          </select>
-        </label>
+        <BotaoFiltros ligados={(filtro !== 'todos' ? 1 : 0) + (ordem !== 'recentes' ? 1 : 0)}
+          aoLimpar={() => { const p = new URLSearchParams(params); p.delete('filtro'); p.delete('ordem'); setParams(p, { replace: true }) }}>
+          <GrupoFiltro titulo="Clientes" valor={filtro} aoMudar={(k) => mudar('filtro', k === 'todos' ? '' : k)}
+            opcoes={FILTROS.map((f) => ({ ...f, n: dados?.contagem[f.chave] ?? '' }))} />
+          <GrupoFiltro titulo="Ordenar por" valor={ordem} opcoes={ORDENS} aoMudar={(k) => mudar('ordem', k === 'recentes' ? '' : k)} />
+        </BotaoFiltros>
       </div>
 
       {erro && (
@@ -153,9 +147,9 @@ export function UltimasVendas() {
               </tbody>
             </table>
           )}
-          {dados.itens.length >= 500 && <p className="mini">Mostrando os 500 primeiros. Use a busca ou exporte para o Excel (até 2.000).</p>}
         </section>
       )}
+      {dados && <Paginacao {...pag} total={dados.total ?? dados.itens.length} carregando={carregando} />}
     </div>
   )
 }

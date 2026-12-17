@@ -9,6 +9,8 @@ import { diasTexto, Prioridade, semAcento, Tag } from '../componentes/Pecas'
 import { dataCurta, moeda } from '../formato'
 import { useSessao } from '../sessao'
 import { NumeroAnimado } from '../componentes/NumeroAnimado'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 
 const FILTROS = [
   { chave: 'todos', nome: 'Todos' },
@@ -19,7 +21,6 @@ const FILTROS = [
   { chave: 'receita', nome: 'Contato na Receita' },
 ] as const
 type Filtro = (typeof FILTROS)[number]['chave']
-const POR_PAGINA = 60
 
 function casa(c: Cliente, termo: string) {
   if (!termo) return true
@@ -38,14 +39,12 @@ export function Carteira() {
   const [clientes, setClientes] = useState<Cliente[] | null>(null)
   const [vendedores, setVendedores] = useState<{ id: number; nome: string; ativo: boolean }[]>([])
   const [erro, setErro] = useState('')
-  const [limite, setLimite] = useState(POR_PAGINA)
   const [passar, setPassar] = useState<{ c: Cliente; v: { id: number; nome: string } } | null>(null)
 
   const mudar = (k: string, v: string) => {
     const p = new URLSearchParams(params)
     if (v) p.set(k, v); else p.delete(k)
     setParams(p, { replace: true })
-    setLimite(POR_PAGINA)
   }
 
   const carregar = () => {
@@ -72,6 +71,7 @@ export function Carteira() {
   const lista = useMemo(() => (clientes ?? [])
     .filter((c) => filtro === 'todos' || c.marcas[filtro as keyof Cliente['marcas']])
     .filter((c) => casa(c, busca.trim())), [clientes, filtro, busca])
+  const { ancora, ...pag } = usePaginaLocal(lista, [filtro, busca, vendedor])
 
   const titulo = gestor ? 'Carteiras' : 'Minha carteira'
   return (
@@ -114,20 +114,16 @@ export function Carteira() {
         ))}
       </div>
 
-      <div className="barra-filtros">
-        <div className="pilulas" role="tablist" aria-label="Filtros">
-          {FILTROS.map((f) => (
-            <button key={f.chave} role="tab" aria-selected={filtro === f.chave} className={`pilula ${filtro === f.chave ? 'ativa' : ''}`}
-              onClick={() => mudar('filtro', f.chave === 'todos' ? '' : f.chave)}>
-              {f.nome} <span className="num">{clientes ? contagem[f.chave] : ''}</span>
-            </button>
-          ))}
-        </div>
+      <div className="barra-filtros" ref={ancora}>
         <label className="busca vidro">
           <Search size={17} />
           <input type="search" placeholder="Nome, código, CNPJ/CPF, cidade…" value={busca} maxLength={80}
             onChange={(e) => mudar('busca', e.target.value)} aria-label="Buscar cliente" />
         </label>
+        <BotaoFiltros ligados={filtro !== 'todos' ? 1 : 0} aoLimpar={() => mudar('filtro', '')}>
+          <GrupoFiltro titulo="Clientes" valor={filtro} aoMudar={(k) => mudar('filtro', k === 'todos' ? '' : k)}
+            opcoes={FILTROS.map((f) => ({ ...f, n: clientes ? contagem[f.chave] : '' }))} />
+        </BotaoFiltros>
       </div>
 
       {!clientes && !erro && <div className="vazio"><Loader2 className="girando" /></div>}
@@ -136,18 +132,12 @@ export function Carteira() {
           <span className="sub">Tente outro filtro ou outra busca.</span></div>
       )}
       <ul className="lista-clientes">
-        {lista.slice(0, limite).map((c) => (
+        {pag.itens.map((c) => (
           <LinhaCliente key={c.codigo} c={c} vendedores={gestor ? vendedores.filter((v) => v.ativo) : undefined}
             aoPassar={(v) => setPassar({ c, v })} />
         ))}
       </ul>
-      {lista.length > limite && (
-        <div className="centro">
-          <button className="botao botao-vidro" onClick={() => setLimite(limite + POR_PAGINA)}>
-            Mostrar mais ({lista.length - limite} restantes)
-          </button>
-        </div>
-      )}
+      <Paginacao {...pag} />
       {passar && (
         <Confirmar titulo="Passar o cliente?" rotulo="Passar"
           texto={`${passar.c.nome} vai para a carteira de ${passar.v.nome}${passar.c.vendedor ? ` (hoje é de ${passar.c.vendedor})` : ''}. Fica registrado no histórico de carteiras.`}

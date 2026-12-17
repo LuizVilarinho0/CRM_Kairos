@@ -4,6 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, ErroApi } from '../api'
 import { dataCurta, mesCurto, moeda, dataIso } from '../formato'
 import { useSessao } from '../sessao'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 
 const AGRUPAR = [
   { chave: 'cliente', nome: 'Por cliente' }, { chave: 'produto', nome: 'Por produto' },
@@ -80,6 +82,7 @@ export function Relatorio() {
   const g = r?.agrupar ?? agrupar
   const maior = Math.max(...(r?.linhas ?? []).map((l) => Number(l.valor)), 1)
   const total = Number(r?.total_valor ?? 0)
+  const { ancora, ...pag } = usePaginaLocal(r?.linhas ?? [], [de, ate, agrupar, busca, vendedor])
   return (
     <div className="aparecer">
       <div className="pagina-cabecalho">
@@ -112,18 +115,16 @@ export function Relatorio() {
         </div>
       </section>
 
-      <div className="barra-filtros">
-        <div className="pilulas">
-          {AGRUPAR.filter((a) => !a.gestor || gestor).map((a) => (
-            <button key={a.chave} className={`pilula ${agrupar === a.chave ? 'ativa' : ''}`} aria-pressed={agrupar === a.chave}
-              onClick={() => mudar({ agrupar: a.chave === 'cliente' ? '' : a.chave })}>{a.nome}</button>
-          ))}
-        </div>
+      <div className="barra-filtros" ref={ancora}>
         <label className="busca vidro">
           <Search size={17} />
           <input type="search" value={texto} maxLength={80} onChange={(e) => digitar(e.target.value)} aria-label="Buscar"
             placeholder={g === 'produto' || g === 'grupo' ? 'Produto, código, linha…' : 'Cliente, código, nota…'} />
         </label>
+        <BotaoFiltros ligados={agrupar !== 'cliente' ? 1 : 0} aoLimpar={() => mudar({ agrupar: '' })}>
+          <GrupoFiltro titulo="Agrupar por" valor={agrupar} opcoes={AGRUPAR.filter((a) => !a.gestor || gestor)}
+            aoMudar={(k) => mudar({ agrupar: k === 'cliente' ? '' : k })} />
+        </BotaoFiltros>
       </div>
 
       {erro && (
@@ -146,7 +147,7 @@ export function Relatorio() {
               <table className="tabela tabela-dados">
                 <thead><tr>{cabecalho(g)}</tr></thead>
                 <tbody>
-                  {r.linhas.map((l) => (
+                  {pag.itens.map((l) => (
                     <tr key={String(l.chave)}>
                       {celulas(g, l)}
                       <td data-rotulo="Valor" className="dir num celula-valor">
@@ -161,7 +162,9 @@ export function Relatorio() {
                 </tbody>
               </table>
             )}
+            {r.linhas.length >= 2000 && <p className="mini">A lista mostra as 2.000 maiores. Use a busca ou um período menor para ver o resto.</p>}
           </section>
+          <Paginacao {...pag} />
         </>
       )}
     </div>
