@@ -3,7 +3,8 @@
    Ajusta o que layout.css, painel.css, clientes.css... desenham: menu lateral,
    título das telas, cartões, filtros, listas, janelas e as animações de entrada.
    As cores vêm todas de global.css. Aqui não há degradê, brilho nem sombra
-   colorida: borda fina, cinzas e a cor de destaque só no que está selecionado.
+   colorida: borda fina, cantos bem redondos (painéis 20 px, janelas 22 px), botões e filtros
+   em pílula, e o escolhido numa pílula cor de tinta (no escuro, dourada).
    ===================================================================== */
 
 /* ---------------------------------------------------------------- título das telas (o mesmo em todas: sem ícone; o menu já mostra onde a pessoa está) */
@@ -14,14 +15,17 @@
 .ficha-titulo h1 { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
 
 /* ---------------------------------------------------------------- cartões */
-.cartao { padding: 16px 18px; border-radius: var(--r-l); background: var(--superficie); border: 1px solid var(--linha); }
-.cartao h2 { font-size: 14.5px; font-weight: 600; }
-.cartao h2 svg { color: var(--texto-3); }
+.cartao { padding: 20px; border-radius: var(--r-painel); background: var(--superficie); border: 1px solid var(--linha); }
+.cartao h2 { font-size: 16px; font-weight: 600; }
+.cartao h2 svg { color: var(--g-serie-1); }
+.lista-clientes, .config-bloco, .conectar-ia-cartao, .chat-pagina { border-radius: var(--r-painel); }
+.cartao.tabela-cartao { padding: 8px 10px; }
 /* cartões que são botões (resumos, campanhas, vendedores): só a borda e o fundo mudam */
 .resumo-item, .campanha, .cartao-vendedor { transition: background var(--rapido), border-color var(--rapido); }
 .resumo-item:hover, .campanha:hover, .cartao-vendedor:hover { transform: none; background: var(--superficie-2); border-color: var(--linha-forte); box-shadow: none; }
-.resumo-item { border-radius: var(--r-l); padding: 14px 16px; color: var(--texto); }
-.resumo-item.ativo, .cartao-vendedor.ativo { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento); }
+.resumo-item { border-radius: var(--r-painel); padding: 16px 20px; color: var(--texto); }
+.cartao-vendedor { border-radius: var(--r-painel); padding: 16px 18px; }
+.resumo-item.ativo, .cartao-vendedor.ativo { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
 
 /* entrada das telas: os blocos aparecem um pouco depois um do outro (curto, uma vez só) */
 @keyframes subir { from { opacity: 0; transform: translateY(6px); } }
@@ -169,23 +173,29 @@ a.linha-cliente:hover, div.linha-cliente:hover { transform: none; background: va
 .linha-cliente .seta { transition: transform var(--rapido), color var(--rapido); }
 .linha-cliente:hover .seta { transform: translateX(2px); color: var(--texto); }
 .linha-acoes .botao { min-height: 32px; padding: 0 12px; }
-.passar { border-radius: 7px; min-height: 32px; border-color: var(--linha-forte); }
+.passar { border-radius: var(--r-pilula); min-height: 32px; border-color: var(--linha); }
+.linha-cliente:not(.lista-clientes .linha-cliente) { border-radius: var(--r-3xl); }
+.lista-clientes .linha-cliente { padding: 14px 18px; }
+.seletor-mes, .seletor-vendedor, select.entrada.seletor-vendedor, .ordenar { border-radius: var(--r-pilula); }
+.seletor-mes .botao { border-radius: 50%; }
+.segmentado { border-radius: var(--r-pilula); background: var(--superficie-3); }
+.segmentado button { border-radius: var(--r-pilula); padding: 0 14px; }
 .passar select { min-height: 30px; font-weight: 500; }
 
 /* filtros: pílulas com borda; a escolhida fica na cor de destaque, bem clara */
 .pilula {
-  min-height: 28px; padding: 0 10px; border-radius: 7px; border-color: var(--linha-forte); background: var(--superficie);
+  min-height: 32px; padding: 0 14px; border-radius: var(--r-pilula); border-color: var(--linha); background: var(--superficie);
   font-size: 13px; font-weight: 500;
   transition: background var(--rapido), border-color var(--rapido), color var(--rapido);
 }
 .pilula span { font-weight: 500; }
-.pilula:hover { background: var(--superficie-3); }
+.pilula:hover { background: var(--superficie-2); border-color: var(--linha-forte); color: var(--texto); }
 .pilula:active { transform: none; }
-.pilula.ativa { background: var(--acento-suave); color: var(--acento); border-color: color-mix(in srgb, var(--acento) 45%, transparent); font-weight: 600; }
-.pilula.ativa span { color: inherit; opacity: 0.8; }
-.pilula.ativa:hover { background: var(--acento-suave-2); }
+.pilula.ativa { background: var(--ativo-fundo); color: var(--ativo-texto); border-color: var(--ativo-fundo); font-weight: 600; }
+.pilula.ativa span { color: inherit; opacity: 0.7; }
+.pilula.ativa:hover { background: var(--ativo-fundo); border-color: var(--ativo-fundo); color: var(--ativo-texto); }
 @media (pointer: coarse) { .pilula { min-height: 36px; } }
-.busca { border-radius: 7px; min-height: 36px; padding: 0 10px; background: var(--campo); border-color: var(--linha-forte); transition: border-color var(--rapido), box-shadow var(--rapido); }
+.busca { border-radius: var(--r-pilula); min-height: 36px; padding: 0 16px; background: var(--superficie); border-color: var(--linha); transition: border-color var(--rapido), box-shadow var(--rapido); }
 .busca input { min-height: 34px; }
 .busca:focus-within { box-shadow: 0 0 0 3px var(--acento-suave); border-color: var(--acento); }
 
@@ -214,20 +224,20 @@ a.linha-cliente:hover, div.linha-cliente:hover { transform: none; background: va
 @media (max-width: 760px) { .topo-oportunidades .busca { flex: 1 1 100%; } }
 
 /* ---------------------------------------------------------------- janelas, avisos e entrada */
-.modal-fundo { background: rgb(0 0 0 / 0.42); animation: surgir 160ms both; }
+.modal-fundo { background: rgb(10 11 13 / 0.5); animation: surgir 200ms both; }
 .modal {
-  border-radius: var(--r-xl); padding: 20px; border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta);
+  border-radius: var(--r-janela); padding: 24px; border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta);
   animation: modal-entra 200ms var(--mola) backwards;
 }
 @keyframes modal-entra { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
 .modal h2 { font-size: 16px; font-weight: 600; }
 .modal-botoes { margin-top: 16px; gap: 8px; }
-.aviso { border-radius: var(--r-m); border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta); color: var(--texto); font-weight: 500; }
+.aviso { border-radius: var(--r-l); border: 0; background: var(--superficie-alta); box-shadow: var(--sombra-alta); color: var(--texto); font-weight: 500; }
 .aviso svg { color: var(--verde); }
 .aviso.erro svg { color: var(--vermelho); }
 .alerta { border-radius: var(--r-m); font-weight: 500; }
 
-.entrada-cartao { border-radius: var(--r-xl); border: 1px solid var(--linha); background: var(--superficie); box-shadow: var(--sombra); }
+.entrada-cartao { border-radius: var(--r-janela); border: 1px solid var(--linha); background: var(--superficie); box-shadow: var(--sombra); }
 .otp-caixa { border-radius: var(--r-m); background: var(--campo); }
 
 /* ---------------------------------------------------------------- app instalável (PWA) */

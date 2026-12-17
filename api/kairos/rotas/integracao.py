@@ -9,6 +9,8 @@ permissão de novo (crm._integracao_chave) e é ele que cruza cada lead com os c
     GET  /api/integracao/ping    a chave vale?                      -> {"ok": true, "nome": "OpenBot", "escopos": [...]}
     POST /api/integracao/leads   {"rodada": "...", "leads": [...]}  -> situação de cada lead          (permissão "leads")
     GET  /api/integracao/leads   ?situacao=&status=&desde=&...      -> leads e o andamento de cada um (permissão "consulta")
+    GET  /api/integracao/whatsapp/contatos  ?origem=&situacao=&...  -> pessoas com WhatsApp (permissão "whatsapp")
+    POST /api/integracao/whatsapp/eventos   {"eventos": [...]}      -> envios e SAIR na ficha (permissão "whatsapp")
 """
 import json
 import logging
@@ -129,3 +131,51 @@ class Filtros(BaseModel):
 def consultar_leads(f: Annotated[Filtros, Query()], req: Request, chave: str = Depends(chave_do_pedido)):
     """Leads da aba Oportunidades e o andamento de cada um (status, com quem está, contatos, descarte)."""
     return _chamar(req, "leads_consultar", chave, f=("JSONB", f.model_dump_json(exclude_none=True)))
+
+
+# ------------------------------------------------------------- kairos AWH (WhatsApp), permissão "whatsapp"
+
+class FiltrosWhatsapp(BaseModel):
+    """Quem vai para a campanha do AWH: pessoas de contato marcadas com WhatsApp (e que não pediram para sair)."""
+    model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
+    origem: Literal["todos", "clientes", "leads"] = "todos"
+    situacao: Literal["todas", "ativos", "inativos"] = "todas"
+    vendedor: str | None = Field(None, max_length=100)
+    status: str | None = Field(None, max_length=40)
+    busca: str | None = Field(None, max_length=100)
+    limite: int = Field(2000, ge=1, le=5000)
+    pagina: int = Field(1, ge=1, le=10_000)
+
+
+class EventoWhatsapp(BaseModel):
+    model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
+    id: str = Field(min_length=1, max_length=80)          # id do AWH: reenviar o mesmo evento não duplica
+    ref: str = Field(pattern=r"^pessoa:[0-9]{1,18}$")
+    tipo: Literal["enviado", "descadastro"]
+    em: datetime | None = None
+    campanha: str | None = Field(None, max_length=120)
+
+    @field_validator("em")
+    @classmethod
+    def _fuso(cls, v: datetime | None):
+        return v.replace(tzinfo=BRASILIA) if v and v.tzinfo is None else v
+
+
+class LoteWhatsapp(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    eventos: list[EventoWhatsapp] = Field(min_length=1, max_length=500)
+
+
+@rotas.get("/whatsapp/contatos")
+def whatsapp_contatos(f: Annotated[FiltrosWhatsapp, Query()], req: Request, chave: str = Depends(chave_do_pedido)):
+    """Pessoas de contato com WhatsApp (clientes e leads), para o público das campanhas do kairos AWH."""
+    return _chamar(req, "whatsapp_contatos", chave, f=("JSONB", f.model_dump_json(exclude_none=True)))
+
+
+@rotas.post("/whatsapp/eventos")
+def whatsapp_eventos(lote: LoteWhatsapp, req: Request, chave: str = Depends(chave_do_pedido)):
+    """Mensagens enviadas e pedidos de SAIR: viram contatos "WhatsApp" na ficha do cliente ou do lead."""
+    r = _chamar(req, "whatsapp_registrar", chave, d=("JSONB", lote.model_dump_json()))
+    log.info("integração whatsapp: %s evento(s) registrados, %s repetidos, %s ignorados",
+             r.get("registrados"), r.get("repetidos"), len(r.get("ignorados") or []))
+    return r

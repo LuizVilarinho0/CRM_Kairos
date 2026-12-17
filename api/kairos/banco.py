@@ -112,6 +112,8 @@ PERMITIDAS = {
     "leads_consultar", "integracao_chave_escopos",
     # arquivos no Cloudflare R2 (migração 045; só com o papel crm_web)
     "anexo_salvar_r2", "chat_arquivo_enviar_r2", "r2_lixo_retirar", "r2_lixo_apagado",
+    # kairos AWH: público das campanhas e envios/SAIR na ficha (migração 050; só com o papel crm_web)
+    "whatsapp_contatos", "whatsapp_registrar",
 }
 _NOME = re.compile(r"^[a-z_][a-z0-9_]*$")
 OCIOSA_SEG = 60   # conexão parada há mais que isso é testada (SELECT 1) antes de voltar a ser usada

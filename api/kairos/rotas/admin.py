@@ -245,11 +245,11 @@ def chaves_listar(req: Request, u: dict = Depends(_admin)):
     return chamar("integracao_chaves_listar", req.state.token)
 
 
-Escopo = Literal["leads", "consulta"]   # enviar leads / consultar os leads da aba Oportunidades
+Escopo = Literal["leads", "consulta", "whatsapp"]   # enviar leads / consultar leads / kairos AWH (WhatsApp)
 
 
 class Permissoes(BaseModel):
-    escopos: list[Escopo] = Field(default=["leads"], min_length=1, max_length=2)
+    escopos: list[Escopo] = Field(default=["leads"], min_length=1, max_length=3)
 
 
 class NovaChave(Permissoes):
