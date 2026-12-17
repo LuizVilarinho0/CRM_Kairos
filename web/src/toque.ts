@@ -3,7 +3,7 @@
  *
  * 1. Teclado: arrastar o dedo para rolar fecha o teclado (o campo perde o foco), como nos apps.
  *    Não fecha se o arrasto começou dentro do próprio campo (ex.: rolar o texto de uma observação longa).
- * 2. Fundo travado: com uma janela (.modal-fundo) ou o menu (.gaveta-fundo) aberto, a página de trás não rola.
+ * 2. Fundo travado: com uma janela (.modal-fundo) ou a folha Mais (.mais-fundo) aberto, a página de trás não rola.
  *    No computador o CSS já resolve (html:has(.modal-fundo) em layout.css); o Safari do iPhone ignora esse
  *    overflow no toque, então aqui a página é "presa" no lugar e volta para o mesmo ponto ao fechar.
  */
@@ -35,7 +35,7 @@ if (typeof window !== 'undefined') {
   let travadoEm: number | null = null
   const corpo = () => document.body.style
   const atualizar = () => {
-    const aberto = !!document.querySelector('.modal-fundo, .gaveta-fundo')
+    const aberto = !!document.querySelector('.modal-fundo, .mais-fundo')
     if (aberto && travadoEm == null && ehToque()) {
       travadoEm = window.scrollY
       Object.assign(corpo(), { position: 'fixed', top: `-${travadoEm}px`, left: '0', right: '0', width: '100%' })
