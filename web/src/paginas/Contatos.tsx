@@ -1,9 +1,11 @@
-import { AlertCircle, Inbox, Loader2, NotebookPen, RefreshCw } from 'lucide-react'
+import { AlertCircle, Inbox, Loader2, NotebookPen, RefreshCw, Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, ErroApi, type Cliente, type Ficha } from '../api'
 import { avisar } from '../componentes/Aviso'
-import { Prioridade } from '../componentes/Pecas'
+import { Prioridade, semAcento } from '../componentes/Pecas'
+import { BotaoFiltros, GrupoFiltro } from '../componentes/Filtros'
+import { Paginacao, usePaginaLocal } from '../componentes/Paginacao'
 import { RegistrarContato } from '../componentes/RegistrarContato'
 import { dataCurta, moeda, hojeIso } from '../formato'
 
@@ -36,6 +38,12 @@ function situacao(c: Cliente): { texto: string; tom: string } {
 export function Contatos() {
   const [params, setParams] = useSearchParams()
   const filtro = (params.get('filtro') as Filtro) || 'todos'
+  const busca = params.get('busca') || ''
+  const mudar = (k: string, v: string) => {
+    const p = new URLSearchParams(params)
+    if (v) p.set(k, v); else p.delete(k)
+    setParams(p, { replace: true })
+  }
   const [itens, setItens] = useState<Cliente[] | null>(null)
   const [erro, setErro] = useState('')
   const [contato, setContato] = useState<{ c: Cliente; f: Ficha } | null>(null)
@@ -52,7 +60,12 @@ export function Contatos() {
     for (const x of itens ?? []) { c.todos += 1; filtrosDo(x).forEach((k) => { c[k] += 1 }) }
     return c
   }, [itens])
-  const lista = (itens ?? []).filter((c) => filtro === 'todos' || filtrosDo(c).has(filtro))
+  const lista = useMemo(() => {
+    const t = semAcento(busca.trim())
+    return (itens ?? []).filter((c) => (filtro === 'todos' || filtrosDo(c).has(filtro))
+      && (!t || semAcento([c.nome, c.codigo, c.cidade_uf, c.documento, c.telefone].join(' ')).includes(t)))
+  }, [itens, filtro, busca])
+  const { ancora, ...pag } = usePaginaLocal(lista, [filtro, busca])
 
   const abrirContato = async (c: Cliente) => {
     try {
@@ -69,15 +82,16 @@ export function Contatos() {
           <h1>Contatos</h1>
         </div>
       </div>
-      <div className="barra-filtros">
-        <div className="pilulas">
-          {FILTROS.map((f) => (
-            <button key={f.chave} className={`pilula ${filtro === f.chave ? 'ativa' : ''}`} aria-pressed={filtro === f.chave}
-              onClick={() => setParams(f.chave === 'todos' ? {} : { filtro: f.chave }, { replace: true })}>
-              {f.nome} <span className="num">{itens ? contagem[f.chave] : ''}</span>
-            </button>
-          ))}
-        </div>
+      <div className="barra-filtros" ref={ancora}>
+        <label className="busca vidro">
+          <Search size={17} />
+          <input type="search" placeholder="Nome, código, cidade…" value={busca} maxLength={80}
+            onChange={(e) => mudar('busca', e.target.value)} aria-label="Buscar contato" />
+        </label>
+        <BotaoFiltros ligados={filtro !== 'todos' ? 1 : 0} aoLimpar={() => mudar('filtro', '')}>
+          <GrupoFiltro titulo="Contatos" valor={filtro} aoMudar={(k) => mudar('filtro', k === 'todos' ? '' : k)}
+            opcoes={FILTROS.map((f) => ({ ...f, n: itens ? contagem[f.chave] : '' }))} />
+        </BotaoFiltros>
       </div>
 
       {erro && (
@@ -90,15 +104,15 @@ export function Contatos() {
       {itens && lista.length === 0 && (
         <div className="cartao vidro vazio">
           <Inbox size={26} />
-          <b>{itens.length ? 'Nenhum contato neste filtro' : 'Nenhum contato ainda'}</b>
-          <span className="sub">{itens.length ? 'Escolha outro filtro.'
+          <b>{itens.length ? 'Nenhum contato encontrado' : 'Nenhum contato ainda'}</b>
+          <span className="sub">{itens.length ? 'Tente outro filtro ou outra busca.'
             : 'Em Oportunidades, use "Contato feito" depois de falar com o cliente: ele aparece aqui até a venda entrar no ERP.'}</span>
           {!itens.length && <Link to="/oportunidades" className="botao botao-vidro">Ver oportunidades</Link>}
         </div>
       )}
 
       <ul className="lista-clientes">
-        {lista.map((c) => {
+        {pag.itens.map((c) => {
           const s = situacao(c)
           const u = c.ultimo_contato
           return (
@@ -126,6 +140,7 @@ export function Contatos() {
           )
         })}
       </ul>
+      <Paginacao {...pag} />
 
       {contato && (
         <RegistrarContato cliente={contato.c} marca={contato.f.acesso.marca} campanhas={contato.f.campanhas}

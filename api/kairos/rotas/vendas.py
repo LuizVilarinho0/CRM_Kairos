@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
-from ..banco import chamar
+from ..banco import FaltaMigracao, chamar
 from .sessao import exigir_tela
 
 rotas = APIRouter(prefix="/api", tags=["vendas"])
@@ -22,9 +22,17 @@ NOMES_AGRUPAR = {"cliente": "por cliente", "produto": "por produto", "grupo": "p
 
 
 # ---------------------------------------------------------------- consultas
-def _ultimas(req: Request, filtro, ordem, busca, vendedor_id, limite):
-    return chamar("ultimas_vendas", req.state.token, v=("BIGINT", vendedor_id), f=("TEXT", filtro),
-                  b=("TEXT", busca.strip() or None), o=("TEXT", ordem), l=("INTEGER", limite))
+def _ultimas(req: Request, filtro, ordem, busca, vendedor_id, limite, desloc=0):
+    """Uma página dos clientes (limite por página, desloc = quantos pular) e o total do filtro.
+    Banco sem a migração 051: pede até o fim da página (teto de 2.000) e corta aqui."""
+    args = dict(v=("BIGINT", vendedor_id), f=("TEXT", filtro), b=("TEXT", busca.strip() or None), o=("TEXT", ordem))
+    try:
+        return chamar("ultimas_vendas", req.state.token, **args, l=("INTEGER", limite), d=("INTEGER", desloc))
+    except FaltaMigracao:
+        r = chamar("ultimas_vendas", req.state.token, **args, l=("INTEGER", min(desloc + limite, 2000)))
+        itens = r.get("itens") or []
+        total = (r.get("contagem") or {}).get(filtro, len(itens))
+        return r | {"itens": itens[desloc:desloc + limite], "total": min(total, 2000)}
 
 
 def _relatorio(req: Request, de: date, ate: date, agrupar, busca, vendedor_id):
@@ -37,8 +45,9 @@ def _relatorio(req: Request, de: date, ate: date, agrupar, busca, vendedor_id):
 @rotas.get("/ultimas")
 def ultimas(req: Request, filtro: FiltroUltimas = "todos", ordem: Ordem = "recentes",
             busca: str = Query("", max_length=80), vendedor_id: int | None = Query(None, ge=1),
+            por_pagina: int = Query(20, ge=1, le=200), pagina: int = Query(1, ge=1, le=50_000),
             u: dict = Depends(exigir_tela("ultimas"))):
-    return _ultimas(req, filtro, ordem, busca, vendedor_id, 500)
+    return _ultimas(req, filtro, ordem, busca, vendedor_id, por_pagina, (pagina - 1) * por_pagina)
 
 
 @rotas.get("/relatorio")

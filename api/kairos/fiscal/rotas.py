@@ -113,8 +113,9 @@ def tabela_municipios(uf: str = Query(pattern=r"^[A-Z]{2}$"), u: dict = Depends(
 @rotas.get("/produtos")
 def produtos(req: Request, busca: str = Query("", max_length=100),
              status: Literal["todos", "pendente", "validado"] = "todos", u: dict = Depends(_fiscal)):
+    # a tela pagina (20 por página, até 200); o banco entrega até 1.000 produtos
     return chamar("fiscal_produtos_listar", req.state.token, b=("TEXT", busca.strip() or None), s=("TEXT", status),
-                  l=("INTEGER", 300))
+                  l=("INTEGER", 1000))
 
 
 class Classificacao(BaseModel):

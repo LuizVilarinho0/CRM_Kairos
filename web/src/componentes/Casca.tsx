@@ -1,6 +1,6 @@
 import {
   Activity, Bell, Camera, ChevronDown, ChevronRight, Download, ExternalLink, House, LayoutGrid, LogOut, MessagesSquare, PanelLeftClose,
-  PanelLeftOpen, Search, Settings, Share, SquarePlus, X,
+  PanelLeftOpen, Search, Settings, Share, SquarePlus,
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -20,6 +20,7 @@ import { AvisoHorario } from './AvisoHorario'
 import { FotoPresenca, textoPresenca } from './Presenca'
 import { BotaoBusca, BuscaGlobal } from './BuscaGlobal'
 import { EditorFoto } from './EditorFoto'
+import { Folha } from './Folha'
 import { NomeMarca, Simbolo } from './Marca'
 
 /** Página pública do UptimeRobot que mostra se o site está no ar (monitoramento). */
@@ -215,7 +216,7 @@ export function Casca({ children }: { children: ReactNode }) {
       </div>
 
       {mais && (
-        <FolhaMais onFechar={() => setMais(false)}>
+        <Folha titulo="Mais" onFechar={() => setMais(false)}>
           <button type="button" className="mais-pessoa" onClick={() => { setMais(false); setMinhaFoto(true) }}
             aria-label={`${usuario.nome} · ${usuario.nome_perfil}: trocar minha foto`}>
             <FotoPresenca estado={presenca(usuario.id)?.estado} tamanho={12}>
@@ -252,7 +253,7 @@ export function Casca({ children }: { children: ReactNode }) {
               <LogOut size={18} aria-hidden="true" /> Sair
             </button>
           </div>
-        </FolhaMais>
+        </Folha>
       )}
 
       <main id="conteudo" className="conteudo">
@@ -382,36 +383,6 @@ function MenuPessoa({ ancora, onFechar, children }: { ancora: DOMRect; onFechar:
         {children}
       </div>
     </>,
-    document.body,
-  )
-}
-
-/** Folha "Mais" do celular: sobe de baixo com as outras telas e a conta. Fecha no fundo, no X, com Esc ou ao trocar de
- *  tela (Casca). Ao fechar, desce antes de sumir. */
-function FolhaMais({ onFechar, children }: { onFechar: () => void; children: ReactNode }) {
-  const painel = useRef<HTMLDivElement>(null)
-  const [saindo, setSaindo] = useState(false)
-  const fechar = useCallback(() => {
-    if (saindo) return
-    const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.movimento === 'reduzido'
-    if (reduzido) { onFechar(); return }
-    setSaindo(true)
-    setTimeout(onFechar, 230)
-  }, [onFechar, saindo])
-  useFecharComEsc(fechar)
-  useLayoutEffect(() => { painel.current?.focus() }, [])
-  return createPortal(
-    <div className={`mais-fundo ${saindo ? 'saindo' : ''}`} onClick={fechar}>
-      <div ref={painel} className="mais-painel" role="dialog" aria-modal="true" aria-labelledby="mais-titulo" tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}>
-        <div className="mais-cabeca">
-          <span className="mais-pegador" aria-hidden="true" />
-          <h2 id="mais-titulo">Mais</h2>
-          <button type="button" className="botao botao-fantasma botao-icone" onClick={fechar} aria-label="Fechar"><X size={18} /></button>
-        </div>
-        {children}
-      </div>
-    </div>,
     document.body,
   )
 }

@@ -44,6 +44,10 @@ class SemPermissao(ErroCRM):
     """Quem pediu é conhecido, mas não pode fazer isso (403)."""
 
 
+class FaltaMigracao(ErroCRM):
+    """A função ainda não existe no banco (falta aplicar a migração desta versão)."""
+
+
 def erro_http(e: ErroCRM, status: int = 400):
     """HTTPException certa para um erro do banco: sessão expirada vira 401 (a tela volta para o login)."""
     from fastapi import HTTPException
@@ -138,7 +142,7 @@ def _traduzir(e: pg.DatabaseError) -> ErroCRM:
     if cod == "42501":
         return ErroCRM("Permissão negada.")
     if cod == "42883":   # função não existe: falta aplicar migração
-        return ErroCRM("O servidor ainda não foi atualizado para esta versão. Fale com o administrador.")
+        return FaltaMigracao("O servidor ainda não foi atualizado para esta versão. Fale com o administrador.")
     log.warning("erro do banco (%s): %s", cod, _mensagem(e))   # detalhe técnico só no log
     return ErroCRM("Erro no servidor. Tente de novo.")
 
